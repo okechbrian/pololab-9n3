@@ -22,6 +22,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'bellhousing-case',
       name: 'Cutaway Bellhousing, Case & Oil Pan',
+      shortLabel: 'Bellhousing',
       vwCode: '09G / TF-60SN',
       category: 'Housing & Sump',
       cameraPos: [4.8, 2.5, 5.4],
@@ -44,6 +45,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'torque-converter',
       name: 'Torque Converter (Impeller, Turbine & Stator)',
+      shortLabel: 'Torque converter',
       vwCode: '09G 323',
       category: 'Torque Coupling',
       cameraPos: [-5.2, 1.9, 3.8],
@@ -66,6 +68,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'planetary-gearset',
       name: 'Lepelletier 6-Speed Planetary Gearset',
+      shortLabel: 'Planetary gears',
       vwCode: 'Sun / Planets / Ring',
       category: 'Gear Train',
       cameraPos: [2.8, 2.2, 4.2],
@@ -88,6 +91,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'valve-body',
       name: 'Electro-Hydraulic Valve Body & G93 Sensor',
+      shortLabel: 'Valve body',
       vwCode: '09G 325 039',
       category: 'Hydraulic Control',
       cameraPos: [2.6, -0.4, 4.4],
@@ -110,6 +114,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'shift-solenoids',
       name: 'Pressure Control & Shift Solenoids (8x)',
+      shortLabel: 'Solenoids',
       vwCode: 'N88–N93 / N282–N283',
       category: 'Hydraulic Control',
       cameraPos: [2.3, 0.2, 4.1],
@@ -132,6 +137,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'atf-cooler-loop',
       name: 'ATF Heat Exchanger & JWS 3309 Fluid Circuit',
+      shortLabel: 'ATF cooler',
       vwCode: 'VW G 055 025',
       category: 'Cooling & Fluid',
       cameraPos: [-3.4, 3.2, 4.4],
@@ -154,6 +160,7 @@ export const gearbox09gModule: PoloModule = {
     {
       id: 'output-differential',
       name: 'Multi-Plate Clutch Drum & Final Drive Gear',
+      shortLabel: 'Final drive',
       vwCode: '09G 409',
       category: 'Final Drive',
       cameraPos: [4.8, 1.8, 4.2],

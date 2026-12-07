@@ -1,23 +1,32 @@
 import type { Metadata } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Barlow, Barlow_Semi_Condensed, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+const barlow = Barlow({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
 
-const spaceGrotesk = Space_Grotesk({
+const barlowSemiCondensed = Barlow_Semi_Condensed({
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
   variable: '--font-display',
   display: 'swap',
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'PoloLab 9N3 — Interactive 3D Mechanical Explorer (1.6L BTS / 09G)',
+  title: 'PoloLab — Interactive 3D Automotive Explorer (2006 VW Polo 9N3 RHD)',
   description:
-    'Interactive browser-based 3D cutaway explorer for the 2006 Volkswagen Polo 9N3 1.6L BTS 16V chain-driven engine and 09G 6-speed automatic.',
+    'Interactive browser-based 3D cutaway engineering studio inspired by Spark to Wheels — starting with the 2006 Volkswagen Polo 9N3 (RHD, 1.6L BTS 16V / 09G 6-Speed Auto).',
 };
 
 export default function RootLayout({
@@ -26,10 +35,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} dark`}>
-      <body className="bg-[#0B0F17] text-slate-100 antialiased selection:bg-sky-400/30 selection:text-sky-100 overflow-hidden">
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${barlow.variable} ${barlowSemiCondensed.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="antialiased overflow-hidden">{children}</body>
     </html>
   );
 }

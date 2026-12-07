@@ -1,9 +1,10 @@
 'use client';
 
 import { create } from 'zustand';
-import type { ModuleId } from '@/types/polo';
+import type { ModuleId, RightPanelTab, ThemeMode } from '@/types/polo';
 
 interface PoloState {
+  activeVehicleId: string;
   activeModuleId: ModuleId;
   selectedPartId: string | null;
   hoveredPartId: string | null;
@@ -13,10 +14,18 @@ interface PoloState {
   explodedView: boolean;
   showLabels: boolean;
   sidebarOpen: boolean;
+  theme: ThemeMode;
+  rightTab: RightPanelTab;
   cameraResetTick: number;
+  cameraZoomTick: number;
+  cameraZoomDir: 'in' | 'out';
+  cameraQuarterTurnTick: number;
+  zoomToPartTick: number;
 
+  setActiveVehicle: (id: string) => void;
   setActiveModule: (id: ModuleId) => void;
   selectPart: (id: string | null) => void;
+  focusSelectedPart: () => void;
   setHoveredPart: (id: string | null) => void;
   togglePlay: () => void;
   setSpeed: (speed: number) => void;
@@ -24,10 +33,15 @@ interface PoloState {
   toggleExploded: () => void;
   toggleLabels: () => void;
   toggleSidebar: () => void;
+  toggleTheme: () => void;
+  setRightTab: (tab: RightPanelTab) => void;
   resetCamera: () => void;
+  triggerZoom: (dir: 'in' | 'out') => void;
+  triggerQuarterTurn: () => void;
 }
 
 export const usePoloStore = create<PoloState>((set) => ({
+  activeVehicleId: 'vw-polo-9n3',
   activeModuleId: 'bts-engine',
   selectedPartId: null,
   hoveredPartId: null,
@@ -37,17 +51,37 @@ export const usePoloStore = create<PoloState>((set) => ({
   explodedView: false,
   showLabels: true,
   sidebarOpen: true,
+  theme: 'light',
+  rightTab: 'overview',
   cameraResetTick: 0,
+  cameraZoomTick: 0,
+  cameraZoomDir: 'in',
+  cameraQuarterTurnTick: 0,
+  zoomToPartTick: 0,
+
+  setActiveVehicle: (id) =>
+    set((state) => ({
+      activeVehicleId: id,
+      selectedPartId: null,
+      hoveredPartId: null,
+      cameraResetTick: state.cameraResetTick + 1,
+    })),
 
   setActiveModule: (id) =>
     set((state) => ({
       activeModuleId: id,
       selectedPartId: null,
       hoveredPartId: null,
+      rightTab: 'overview',
       cameraResetTick: state.cameraResetTick + 1,
     })),
 
   selectPart: (id) => set({ selectedPartId: id }),
+
+  focusSelectedPart: () =>
+    set((state) => ({
+      zoomToPartTick: state.zoomToPartTick + 1,
+    })),
 
   setHoveredPart: (id) => set({ hoveredPartId: id }),
 
@@ -64,10 +98,26 @@ export const usePoloStore = create<PoloState>((set) => ({
 
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
 
+  toggleTheme: () =>
+    set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
+
+  setRightTab: (tab) => set({ rightTab: tab }),
+
   resetCamera: () =>
     set((state) => ({
       selectedPartId: null,
       hoveredPartId: null,
       cameraResetTick: state.cameraResetTick + 1,
+    })),
+
+  triggerZoom: (dir) =>
+    set((state) => ({
+      cameraZoomDir: dir,
+      cameraZoomTick: state.cameraZoomTick + 1,
+    })),
+
+  triggerQuarterTurn: () =>
+    set((state) => ({
+      cameraQuarterTurnTick: state.cameraQuarterTurnTick + 1,
     })),
 }));

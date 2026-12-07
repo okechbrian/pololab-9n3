@@ -2,10 +2,12 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { coolingChargingModule } from '@/data/modules/coolingCharging';
 import { usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
+import { useStudioTextures } from '../proceduralTextures';
 
 const COOLANT_COUNT = 20;
 const BELT_TICKS = 34;
@@ -18,6 +20,9 @@ export default function CoolingChargingAssembly() {
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const theme = usePoloStore((s) => s.theme);
+  const textures = useStudioTextures();
+  const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
   // Visual selection states
   const pumpVis = usePartVisualState('water-pump');
@@ -191,6 +196,7 @@ export default function CoolingChargingAssembly() {
             opacity={ghostOpacity}
             depthWrite={false}
           />
+          <Edges color={inkColor} threshold={18} />
         </mesh>
 
         {/* Translucent Coolant Tubes */}
@@ -271,12 +277,15 @@ export default function CoolingChargingAssembly() {
               color="#cbd5e1"
               metalness={0.8}
               roughness={0.3}
+              bumpMap={textures?.castAluminum}
+              bumpScale={0.012}
               transparent={cutawayMode}
               opacity={cutawayMode ? (pumpVis.isSelected ? 0.36 : 0.24) : 0.94}
               depthWrite={!cutawayMode}
               emissive={pumpVis.emissive}
               emissiveIntensity={pumpVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={22} />
           </mesh>
 
           {/* Spinning 6-Blade Pump Impeller */}

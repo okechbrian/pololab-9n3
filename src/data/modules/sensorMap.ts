@@ -22,6 +22,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'ecu-j220',
       name: 'Engine Control Unit & Wiring Loom',
+      shortLabel: 'J220 ECU',
       vwCode: 'J220',
       category: 'ECU & Bus',
       cameraPos: [-5.2, 2.8, 4.2],
@@ -75,6 +76,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'sensor-g28',
       name: 'Crankshaft Speed / Impulse Sensor',
+      shortLabel: 'G28 Crank',
       vwCode: 'G28',
       category: 'Timing & Sync',
       cameraPos: [4.6, 0.2, 3.4],
@@ -119,6 +121,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'sensor-g40',
       name: 'Camshaft Position Hall Sensor',
+      shortLabel: 'G40 Cam',
       vwCode: 'G40',
       category: 'Timing & Sync',
       cameraPos: [-3.4, 3.5, 2.8],
@@ -161,6 +164,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'sensor-g62',
       name: 'Dual Coolant Temperature Sensor',
+      shortLabel: 'G62 Coolant',
       vwCode: 'G62 / G2',
       category: 'Thermal',
       cameraPos: [4.6, 2.0, 3.4],
@@ -203,6 +207,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'sensor-g71-g42',
       name: 'MAP & Intake Air Temp Sensor',
+      shortLabel: 'G71/G42 MAP',
       vwCode: 'G71 / G42',
       category: 'Air & Load',
       cameraPos: [2.8, 2.4, 4.9],
@@ -246,6 +251,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'sensor-g39',
       name: 'Upstream Lambda / O2 Sensor',
+      shortLabel: 'G39 Lambda',
       vwCode: 'G39 / B1S1',
       category: 'Emissions',
       cameraPos: [2.8, 1.8, -4.8],
@@ -288,6 +294,7 @@ export const sensorMapModule: PoloModule = {
     {
       id: 'actuator-j338',
       name: 'Electronic Throttle Body',
+      shortLabel: 'J338 Throttle',
       vwCode: 'J338 / G187-G188',
       category: 'Air & Load',
       cameraPos: [-3.8, 2.2, 4.6],

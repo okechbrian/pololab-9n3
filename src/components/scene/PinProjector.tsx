@@ -8,17 +8,21 @@ import { usePoloStore } from '@/store/usePoloStore';
 
 interface PinProjectorProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
+  leaderLineRef: MutableRefObject<SVGLineElement | null>;
 }
 
-export default function PinProjector({ pinElsRef }: PinProjectorProps) {
+export default function PinProjector({
+  pinElsRef,
+  leaderLineRef,
+}: PinProjectorProps) {
   const { camera, size } = useThree();
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
+  const selectedPartId = usePoloStore((s) => s.selectedPartId);
   const explodedView = usePoloStore((s) => s.explodedView);
   const showLabels = usePoloStore((s) => s.showLabels);
 
   const activeModule = MODULES_BY_ID[activeModuleId];
 
-  // Track smoothed 3D positions per part without allocating inside useFrame
   const smoothedOffsetsRef = useRef<Record<string, THREE.Vector3>>({});
   const worldVec = useMemo(() => new THREE.Vector3(), []);
   const projVec = useMemo(() => new THREE.Vector3(), []);
@@ -31,16 +35,12 @@ export default function PinProjector({ pinElsRef }: PinProjectorProps) {
     const halfW = size.width * 0.5;
     const halfH = size.height * 0.5;
 
+    let selectedVisible = false;
+
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
       const el = pinElsRef.current[part.id];
       if (!el) continue;
-
-      if (!showLabels) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        continue;
-      }
 
       let curOffset = smoothedOffsetsRef.current[part.id];
       if (!curOffset) {
@@ -56,6 +56,12 @@ export default function PinProjector({ pinElsRef }: PinProjectorProps) {
       curOffset.y += (targetY - curOffset.y) * alpha;
       curOffset.z += (targetZ - curOffset.z) * alpha;
 
+      if (!showLabels) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        continue;
+      }
+
       worldVec.set(
         part.pinPos[0] + curOffset.x,
         part.pinPos[1] + curOffset.y,
@@ -64,7 +70,6 @@ export default function PinProjector({ pinElsRef }: PinProjectorProps) {
 
       projVec.copy(worldVec).project(camera);
 
-      // Hide pins behind camera near/far clip planes
       if (projVec.z > 1 || projVec.z < -1) {
         el.style.opacity = '0';
         el.style.pointerEvents = 'none';
@@ -77,6 +82,19 @@ export default function PinProjector({ pinElsRef }: PinProjectorProps) {
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       el.style.opacity = '1';
       el.style.pointerEvents = 'auto';
+
+      if (part.id === selectedPartId && leaderLineRef.current) {
+        leaderLineRef.current.setAttribute('x1', '280');
+        leaderLineRef.current.setAttribute('y1', '104');
+        leaderLineRef.current.setAttribute('x2', x.toFixed(1));
+        leaderLineRef.current.setAttribute('y2', y.toFixed(1));
+        leaderLineRef.current.setAttribute('opacity', '0.85');
+        selectedVisible = true;
+      }
+    }
+
+    if (!selectedVisible && leaderLineRef.current) {
+      leaderLineRef.current.setAttribute('opacity', '0');
     }
   });
 

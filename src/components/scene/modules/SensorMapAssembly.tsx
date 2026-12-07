@@ -2,10 +2,12 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { sensorMapModule } from '@/data/modules/sensorMap';
 import { usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
+import { useStudioTextures } from '../proceduralTextures';
 
 const CYL_X = [-1.5, -0.5, 0.5, 1.5] as const;
 const PULSES_PER_HARNESS = 6;
@@ -51,6 +53,9 @@ export default function SensorMapAssembly() {
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const theme = usePoloStore((s) => s.theme);
+  const textures = useStudioTextures();
+  const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
   // Visual selection states
   const ecuVis = usePartVisualState('ecu-j220');
@@ -221,6 +226,7 @@ export default function SensorMapAssembly() {
             opacity={ghostOpacity}
             depthWrite={false}
           />
+          <Edges color={inkColor} threshold={18} />
         </mesh>
         {/* Cylinder Head + Valve Cover */}
         <mesh position={[0, 1.65, 0]}>
@@ -233,6 +239,7 @@ export default function SensorMapAssembly() {
             opacity={ghostOpacity}
             depthWrite={false}
           />
+          <Edges color={inkColor} threshold={18} />
         </mesh>
         {/* Sump */}
         <mesh position={[0, -0.95, 0]}>
@@ -243,6 +250,7 @@ export default function SensorMapAssembly() {
             opacity={ghostOpacity}
             depthWrite={false}
           />
+          <Edges color={inkColor} threshold={18} />
         </mesh>
         {/* Composite Intake Plenum */}
         <mesh position={[0, 1.12, 1.6]} rotation={[0, 0, Math.PI / 2]}>

@@ -2,10 +2,12 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { gearbox09gModule } from '@/data/modules/gearbox09g';
 import { usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
+import { useStudioTextures } from '../proceduralTextures';
 
 const CENTER_Y = 0.55;
 const Z_SUN = 18;
@@ -120,6 +122,9 @@ export default function Gearbox09gAssembly() {
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const theme = usePoloStore((s) => s.theme);
+  const textures = useStudioTextures();
+  const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
   // Visual selection states
   const caseVis = usePartVisualState('bellhousing-case');
@@ -286,6 +291,8 @@ export default function Gearbox09gAssembly() {
               color="#94a3b8"
               metalness={0.72}
               roughness={0.34}
+              bumpMap={textures?.castAluminum}
+              bumpScale={0.012}
               side={THREE.DoubleSide}
               transparent={caseTransparent}
               opacity={caseOpacity}
@@ -293,6 +300,7 @@ export default function Gearbox09gAssembly() {
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={22} />
           </mesh>
 
           {/* Main Planetary Gearcase Barrel */}
@@ -306,6 +314,8 @@ export default function Gearbox09gAssembly() {
               color="#94a3b8"
               metalness={0.72}
               roughness={0.34}
+              bumpMap={textures?.castAluminum}
+              bumpScale={0.012}
               side={THREE.DoubleSide}
               transparent={caseTransparent}
               opacity={caseOpacity}
@@ -313,6 +323,7 @@ export default function Gearbox09gAssembly() {
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={22} />
           </mesh>
 
           {/* Rear End Cover Plate */}
@@ -353,12 +364,15 @@ export default function Gearbox09gAssembly() {
               color="#0f172a"
               metalness={0.48}
               roughness={0.5}
+              bumpMap={textures?.stampedSteel}
+              bumpScale={0.01}
               transparent={caseTransparent}
               opacity={cutawayMode ? (caseVis.isSelected ? 0.36 : 0.2) : 0.96}
               depthWrite={!cutawayMode}
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={18} />
           </mesh>
 
           {/* Brass Level-Check Drain Plug + Internal Standpipe Tube */}
@@ -389,10 +403,13 @@ export default function Gearbox09gAssembly() {
               color="#475569"
               metalness={0.84}
               roughness={0.3}
+              bumpMap={textures?.brushedSteel}
+              bumpScale={0.008}
               side={THREE.DoubleSide}
               emissive={tcVis.emissive}
               emissiveIntensity={tcVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={22} />
           </mesh>
 
           {/* Flexplate Drive Lugs (-X Face) */}

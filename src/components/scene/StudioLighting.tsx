@@ -1,97 +1,133 @@
 'use client';
 
 import { ContactShadows, Environment, Grid, Lightformer } from '@react-three/drei';
+import { usePoloStore } from '@/store/usePoloStore';
 
 export default function StudioLighting() {
+  const theme = usePoloStore((s) => s.theme);
+  const activeModuleId = usePoloStore((s) => s.activeModuleId);
+  const isLight = theme === 'light';
+
   return (
     <>
-      <hemisphereLight args={['#cbd5e1', '#1e293b', 0.65]} />
+      <hemisphereLight
+        args={[
+          isLight ? '#ffffff' : '#dbeafe',
+          isLight ? '#cbd5e1' : '#0f172a',
+          isLight ? 1.1 : 0.68,
+        ]}
+      />
 
-      {/* Key Light — crisp cool studio illumination */}
+      {/* Key Light — crisp studio overhead softbox illumination */}
       <directionalLight
-        position={[7, 10, 8]}
-        intensity={2.2}
-        color="#f0f7ff"
+        position={[6, 11, 7]}
+        intensity={isLight ? 1.95 : 2.6}
+        color="#f8fafc"
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
         shadow-camera-near={1}
         shadow-camera-far={28}
         shadow-camera-left={-6}
         shadow-camera-right={6}
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-radius={3}
       />
 
-      {/* Fill Light — subtle VW cyan tint */}
-      <directionalLight position={[-8, 5, -6]} intensity={0.9} color="#7dd3fc" />
+      {/* Fill Light */}
+      <directionalLight
+        position={[-9, 4, -5]}
+        intensity={isLight ? 0.85 : 1.1}
+        color={isLight ? '#e0f2fe' : '#60a5fa'}
+      />
 
-      {/* Rim Light — warm diagnostic amber edge separation */}
-      <directionalLight position={[0, 6, -10]} intensity={1.1} color="#fde68a" />
+      {/* Rim Light */}
+      <directionalLight
+        position={[-2, 7, -9]}
+        intensity={isLight ? 0.9 : 1.6}
+        color={isLight ? '#fef3c7' : '#fbbf24'}
+      />
 
-      {/* Bore Accent Light — reveals internal pistons & crank in cutaway */}
-      <pointLight position={[0, 0.7, 2.2]} intensity={1.8} distance={7} color="#e0f2fe" />
+      {/* Bore & Under-Chassis Accent Light */}
+      <pointLight
+        position={[0, 0.7, 2.2]}
+        intensity={isLight ? 0.8 : 1.6}
+        distance={7}
+        color="#e0f2fe"
+      />
+      {!isLight && (
+        <pointLight
+          position={[0, -1.1, 3.6]}
+          intensity={0.75}
+          distance={9}
+          color="#38bdf8"
+        />
+      )}
 
-      {/* Procedural offline studio reflections for metallic PBR surfaces */}
+      {/* Procedural offline studio softboxes */}
       <Environment resolution={256} frames={1}>
-        <group rotation={[-Math.PI / 3, 0, 0]}>
+        <group rotation={[-Math.PI / 4, 0, 0]}>
           <Lightformer
             form="rect"
-            intensity={2.4}
+            intensity={isLight ? 2.2 : 3.0}
             color="#f8fafc"
-            position={[0, 6, -4]}
-            scale={[12, 4, 1]}
+            position={[0, 7, -2]}
+            scale={[14, 3.5, 1]}
           />
           <Lightformer
             form="rect"
-            intensity={1.5}
-            color="#38bdf8"
-            position={[-6, 2, 2]}
+            intensity={1.8}
+            color="#e2e8f0"
+            position={[0, 5, 5]}
+            rotation={[Math.PI / 3, 0, 0]}
+            scale={[10, 2, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={isLight ? 1.1 : 1.8}
+            color={isLight ? '#bae6fd' : '#38bdf8'}
+            position={[-7, 2, 1]}
             rotation={[0, Math.PI / 2, 0]}
-            scale={[8, 3, 1]}
+            scale={[10, 3.5, 1]}
           />
           <Lightformer
             form="rect"
-            intensity={1.3}
-            color="#fbbf24"
-            position={[6, 2, -2]}
+            intensity={isLight ? 1.0 : 1.6}
+            color={isLight ? '#fde68a' : '#fbbf24'}
+            position={[7, 2, -2]}
             rotation={[0, -Math.PI / 2, 0]}
-            scale={[8, 3, 1]}
-          />
-          <Lightformer
-            form="ring"
-            intensity={1.2}
-            color="#cbd5e1"
-            position={[0, -5, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={[10, 10, 1]}
+            scale={[10, 3.5, 1]}
           />
         </group>
       </Environment>
 
-      {/* Studio workshop floor reference grid */}
+      {/* Drafting-paper or dark engineering floor grid */}
       <Grid
         position={[0, -1.72, 0]}
         args={[28, 28]}
         cellSize={0.5}
-        cellThickness={0.5}
-        cellColor="#1e293b"
+        cellThickness={0.55}
+        cellColor={isLight ? '#DCE5EE' : '#1e293b'}
         sectionSize={2.5}
         sectionThickness={1}
-        sectionColor="#334155"
+        sectionColor={isLight ? '#C0D0E0' : '#334155'}
         fadeDistance={18}
-        fadeStrength={1.5}
+        fadeStrength={1.4}
         infiniteGrid
       />
 
       <ContactShadows
+        key={`${activeModuleId}-${theme}`}
+        frames={1}
+        resolution={256}
         position={[0, -1.71, 0]}
-        opacity={0.45}
+        opacity={isLight ? 0.28 : 0.5}
         scale={12}
         blur={2.4}
         far={5}
-        color="#020617"
+        color={isLight ? '#475569' : '#020617'}
       />
     </>
   );

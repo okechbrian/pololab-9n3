@@ -1,0 +1,732 @@
+'use client';
+
+import type { ModuleId } from '@/types/polo';
+
+function CardShell({
+  title,
+  caption,
+  children,
+}: {
+  title: string;
+  caption?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="font-display text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+          {title}
+        </span>
+      </div>
+      <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5">
+        {children}
+      </div>
+      {caption && (
+        <p className="mt-2 text-[11px] leading-snug text-[var(--ink-muted)]">
+          {caption}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
+  if (moduleId === 'bts-engine') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="TWO UP, TWO DOWN"
+          caption="Crankpins 1 & 4 sit together at TDC while 2 & 3 sit 180° opposite at BDC; twin cams spin at half crank speed via a roller chain."
+        >
+          <svg viewBox="0 0 280 96" className="w-full h-24">
+            {/* Crankshaft centerline */}
+            <line
+              x1="28"
+              y1="68"
+              x2="255"
+              y2="68"
+              stroke="var(--ink-muted)"
+              strokeWidth="3"
+            />
+            {/* Chain sprocket left */}
+            <circle
+              cx="22"
+              cy="68"
+              r="11"
+              fill="none"
+              stroke="var(--accent-primary)"
+              strokeWidth="2.5"
+            />
+            <text
+              x="22"
+              y="91"
+              textAnchor="middle"
+              fontSize="8"
+              fill="var(--ink-muted)"
+            >
+              Chain
+            </text>
+            {/* Cylinders 1,2,3,4 */}
+            {[
+              { x: 65, up: true, label: '1' },
+              { x: 118, up: false, label: '2' },
+              { x: 171, up: false, label: '3' },
+              { x: 224, up: true, label: '4' },
+            ].map((cyl) => {
+              const py = cyl.up ? 22 : 44;
+              const pinY = cyl.up ? 58 : 78;
+              return (
+                <g key={cyl.label}>
+                  <text
+                    x={cyl.x}
+                    y="12"
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontWeight="700"
+                    fill="var(--ink-primary)"
+                  >
+                    {cyl.label}
+                  </text>
+                  <line
+                    x1={cyl.x}
+                    y1={py + 12}
+                    x2={cyl.x}
+                    y2={pinY}
+                    stroke="#64748b"
+                    strokeWidth="2.5"
+                  />
+                  <rect
+                    x={cyl.x - 12}
+                    y={py}
+                    width="24"
+                    height="14"
+                    rx="2"
+                    fill="#cbd5e1"
+                    stroke="#1e293b"
+                    strokeWidth="1.2"
+                  />
+                  <circle
+                    cx={cyl.x}
+                    cy={pinY}
+                    r="3.5"
+                    fill={cyl.up ? 'var(--accent-primary)' : '#b83b28'}
+                  />
+                </g>
+              );
+            })}
+            <text
+              x="262"
+              y="60"
+              textAnchor="middle"
+              fontSize="7.5"
+              fill="var(--ink-muted)"
+            >
+              09G
+            </text>
+          </svg>
+        </CardShell>
+
+        <CardShell title="EACH IN ITS TURN (1 - 3 - 4 - 2)">
+          <div className="space-y-1.5 text-[10px]">
+            <div className="grid grid-cols-5 gap-1 font-semibold text-[var(--ink-muted)]">
+              <span>CYL</span>
+              <span className="text-center">0°</span>
+              <span className="text-center">180°</span>
+              <span className="text-center">360°</span>
+              <span className="text-center">540°</span>
+            </div>
+            {[
+              {
+                cyl: 'CYL 1',
+                strokes: ['Power', 'Exhaust', 'Intake', 'Comp'],
+              },
+              {
+                cyl: 'CYL 2',
+                strokes: ['Intake', 'Comp', 'Power', 'Exhaust'],
+              },
+              {
+                cyl: 'CYL 3',
+                strokes: ['Comp', 'Power', 'Exhaust', 'Intake'],
+              },
+              {
+                cyl: 'CYL 4',
+                strokes: ['Exhaust', 'Intake', 'Comp', 'Power'],
+              },
+            ].map((row) => (
+              <div key={row.cyl} className="grid grid-cols-5 items-center gap-1">
+                <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                  {row.cyl}
+                </span>
+                {row.strokes.map((s, idx) => {
+                  const style =
+                    s === 'Power'
+                      ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 font-bold'
+                      : s === 'Exhaust'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                        : s === 'Intake'
+                          ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
+                          : 'bg-slate-500/15 text-[var(--ink-secondary)] border-slate-500/25';
+                  return (
+                    <span
+                      key={idx}
+                      className={`rounded border px-1 py-0.5 text-center text-[9px] ${style}`}
+                    >
+                      {s}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'gearbox-09g') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="09G TORQUE & PLANETARY PATH"
+          caption="Impeller slings ATF into the turbine; Lepelletier planetary clutches step 6 forward speeds before driving the differential."
+        >
+          <svg viewBox="0 0 280 78" className="w-full h-20">
+            <rect
+              x="8"
+              y="18"
+              width="68"
+              height="40"
+              rx="8"
+              fill="#e0f2fe"
+              stroke="#174e67"
+              strokeWidth="1.4"
+            />
+            <text
+              x="42"
+              y="36"
+              textAnchor="middle"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#16222e"
+            >
+              Converter
+            </text>
+            <text
+              x="42"
+              y="48"
+              textAnchor="middle"
+              fontSize="7.5"
+              fill="#174e67"
+            >
+              TCC Lockup
+            </text>
+
+            <line
+              x1="76"
+              y1="38"
+              x2="96"
+              y2="38"
+              stroke="#174e67"
+              strokeWidth="2"
+            />
+
+            <rect
+              x="96"
+              y="14"
+              width="86"
+              height="48"
+              rx="8"
+              fill="#f1f5f9"
+              stroke="#334155"
+              strokeWidth="1.4"
+            />
+            <text
+              x="139"
+              y="34"
+              textAnchor="middle"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#16222e"
+            >
+              Lepelletier
+            </text>
+            <text
+              x="139"
+              y="46"
+              textAnchor="middle"
+              fontSize="7.5"
+              fill="#475569"
+            >
+              Sun • Planets • Ring
+            </text>
+
+            <line
+              x1="182"
+              y1="38"
+              x2="202"
+              y2="38"
+              stroke="#174e67"
+              strokeWidth="2"
+            />
+
+            <rect
+              x="202"
+              y="18"
+              width="70"
+              height="40"
+              rx="8"
+              fill="#fef3c7"
+              stroke="#d97706"
+              strokeWidth="1.4"
+            />
+            <text
+              x="237"
+              y="36"
+              textAnchor="middle"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#16222e"
+            >
+              Final Drive
+            </text>
+            <text
+              x="237"
+              y="48"
+              textAnchor="middle"
+              fontSize="7.5"
+              fill="#92400e"
+            >
+              Front Axles
+            </text>
+          </svg>
+        </CardShell>
+
+        <CardShell
+          title="JWS 3309 LEVEL CHECK WINDOW"
+          caption="Engine idling in Park, monitor G93 via VCDS Block 006 and set level strictly at 35°C–45°C."
+        >
+          <div className="space-y-1.5">
+            <div className="flex justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+              <span>20°C Cold</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                35°C – 45°C SET
+              </span>
+              <span>85°C Hot</span>
+            </div>
+            <div className="flex h-3 overflow-hidden rounded-full border border-[var(--border-card)]">
+              <div className="w-[28%] bg-sky-400/50" />
+              <div className="w-[24%] bg-emerald-500" />
+              <div className="w-[48%] bg-amber-500/60" />
+            </div>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'sensor-map') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="J220 ECU DIAGNOSTIC BUS"
+          caption="1.6L BTS uses speed-density (G71 MAP + G42 IAT) rather than a MAF sensor; G28 + G40 synchronize sequential spark."
+        >
+          <svg viewBox="0 0 280 105" className="w-full h-24">
+            {/* Central J220 ECU */}
+            <rect
+              x="104"
+              y="34"
+              width="72"
+              height="36"
+              rx="6"
+              fill="#174e67"
+            />
+            <text
+              x="140"
+              y="50"
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="700"
+              fill="#ffffff"
+            >
+              J220 ECU
+            </text>
+            <text
+              x="140"
+              y="62"
+              textAnchor="middle"
+              fontSize="7"
+              fill="#bae6fd"
+            >
+              K-Line / CAN
+            </text>
+
+            {/* Left input sensors */}
+            {[
+              { y: 12, label: 'G28 Crank' },
+              { y: 44, label: 'G40 Cam' },
+              { y: 76, label: 'G62 Temp' },
+            ].map((item) => (
+              <g key={item.label}>
+                <rect
+                  x="8"
+                  y={item.y}
+                  width="64"
+                  height="20"
+                  rx="4"
+                  fill="#f1f5f9"
+                  stroke="#94a3b8"
+                />
+                <text
+                  x="40"
+                  y={item.y + 13}
+                  textAnchor="middle"
+                  fontSize="8"
+                  fontWeight="600"
+                  fill="#16222e"
+                >
+                  {item.label}
+                </text>
+                <line
+                  x1="72"
+                  y1={item.y + 10}
+                  x2="104"
+                  y2="52"
+                  stroke="#0284c7"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                />
+              </g>
+            ))}
+
+            {/* Right sensors/actuators */}
+            {[
+              { y: 12, label: 'G71/G42 MAP' },
+              { y: 44, label: 'G39 Lambda' },
+              { y: 76, label: 'J338 Throttle' },
+            ].map((item) => (
+              <g key={item.label}>
+                <rect
+                  x="208"
+                  y={item.y}
+                  width="64"
+                  height="20"
+                  rx="4"
+                  fill="#f1f5f9"
+                  stroke="#94a3b8"
+                />
+                <text
+                  x="240"
+                  y={item.y + 13}
+                  textAnchor="middle"
+                  fontSize="8"
+                  fontWeight="600"
+                  fill="#16222e"
+                >
+                  {item.label}
+                </text>
+                <line
+                  x1="208"
+                  y1={item.y + 10}
+                  x2="176"
+                  y2="52"
+                  stroke="#0284c7"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                />
+              </g>
+            ))}
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'steering-suspension') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="RHD (6Q2) CHASSIS TOP VIEW"
+          caption="Front ↑: Steering column & pinion sit on the driver's RIGHT side; EHPS pump sits forward on the LEFT rail."
+        >
+          <svg viewBox="0 0 280 96" className="w-full h-24">
+            <text
+              x="140"
+              y="11"
+              textAnchor="middle"
+              fontSize="8"
+              fontWeight="700"
+              fill="var(--accent-primary)"
+            >
+              ▲ FRONT OF POLO 9N3 (RHD)
+            </text>
+            {/* Left & Right wheels */}
+            <rect
+              x="20"
+              y="26"
+              width="14"
+              height="40"
+              rx="3"
+              fill="#334155"
+            />
+            <rect
+              x="246"
+              y="26"
+              width="14"
+              height="40"
+              rx="3"
+              fill="#334155"
+            />
+            {/* EHPS Pump on Front-Left */}
+            <circle cx="62" cy="30" r="10" fill="#22c55e" stroke="#166534" />
+            <text
+              x="62"
+              y="19"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="600"
+              fill="var(--ink-primary)"
+            >
+              EHPS (L)
+            </text>
+            {/* Steering rack behind axle */}
+            <line
+              x1="34"
+              y1="58"
+              x2="246"
+              y2="58"
+              stroke="#475569"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            {/* Hydraulic line from FL pump to RHD pinion */}
+            <path
+              d="M 68 38 Q 120 46 188 56"
+              fill="none"
+              stroke="#16a34a"
+              strokeWidth="1.6"
+              strokeDasharray="3 2"
+            />
+            {/* RHD Steering Column & Wheel on RIGHT */}
+            <line
+              x1="194"
+              y1="58"
+              x2="206"
+              y2="82"
+              stroke="var(--accent-primary)"
+              strokeWidth="3.5"
+            />
+            <ellipse
+              cx="208"
+              cy="84"
+              rx="14"
+              ry="4.5"
+              fill="none"
+              stroke="#b83b28"
+              strokeWidth="2"
+            />
+            <text
+              x="156"
+              y="88"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="700"
+              fill="#b83b28"
+            >
+              RHD Driver (R) →
+            </text>
+          </svg>
+        </CardShell>
+
+        <CardShell
+          title="STOCK 2-WEB vs CUPRA SOLID BUSH"
+          caption="Upgrading torn 2-web stock bushes (6Q0 407 183) to solid Cupra bushes (6LL 407 183) removes braking clunk."
+        >
+          <svg viewBox="0 0 280 76" className="w-full h-18">
+            {/* Stock 2-Web Voided */}
+            <g transform="translate(72, 34)">
+              <circle
+                cx="0"
+                cy="0"
+                r="22"
+                fill="#fef3c7"
+                stroke="#d97706"
+                strokeWidth="2"
+              />
+              <circle cx="0" cy="-12" r="5.5" fill="#ffffff" stroke="#d97706" />
+              <circle cx="0" cy="12" r="5.5" fill="#ffffff" stroke="#d97706" />
+              <polygon
+                points="-6,-3 0,-6 6,-3 6,3 0,6 -6,3"
+                fill="#475569"
+              />
+              <text
+                x="0"
+                y="34"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="600"
+                fill="var(--ink-primary)"
+              >
+                Stock 2-Web (Tears)
+              </text>
+            </g>
+
+            {/* Cupra Solid */}
+            <g transform="translate(206, 34)">
+              <circle
+                cx="0"
+                cy="0"
+                r="22"
+                fill="#174e67"
+                stroke="#0f172a"
+                strokeWidth="2"
+              />
+              <polygon
+                points="-6,-3 0,-6 6,-3 6,3 0,6 -6,3"
+                fill="#e2e8f0"
+              />
+              <text
+                x="0"
+                y="34"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="600"
+                fill="var(--accent-primary)"
+              >
+                6LL Cupra Solid ✓
+              </text>
+            </g>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <CardShell
+        title="87°C G12++ THERMAL CIRCUIT"
+        caption="Cold coolant enters the belt-driven water pump, absorbs block heat, opens the 87°C thermostat, and cools across the radiator."
+      >
+        <svg viewBox="0 0 280 86" className="w-full h-22">
+          <rect
+            x="14"
+            y="22"
+            width="60"
+            height="42"
+            rx="6"
+            fill="#e0f2fe"
+            stroke="#0284c7"
+            strokeWidth="1.5"
+          />
+          <text
+            x="44"
+            y="41"
+            textAnchor="middle"
+            fontSize="8.5"
+            fontWeight="700"
+            fill="#0c4a6e"
+          >
+            Radiator
+          </text>
+          <text
+            x="44"
+            y="53"
+            textAnchor="middle"
+            fontSize="7"
+            fill="#0284c7"
+          >
+            F18 Fan
+          </text>
+
+          <rect
+            x="110"
+            y="22"
+            width="68"
+            height="42"
+            rx="6"
+            fill="#fef3c7"
+            stroke="#d97706"
+            strokeWidth="1.5"
+          />
+          <text
+            x="144"
+            y="41"
+            textAnchor="middle"
+            fontSize="8.5"
+            fontWeight="700"
+            fill="#16222e"
+          >
+            BTS Block
+          </text>
+          <text
+            x="144"
+            y="53"
+            textAnchor="middle"
+            fontSize="7"
+            fill="#b45309"
+          >
+            87°C Valve
+          </text>
+
+          <rect
+            x="208"
+            y="22"
+            width="58"
+            height="42"
+            rx="6"
+            fill="#fce7f3"
+            stroke="#db2777"
+            strokeWidth="1.5"
+          />
+          <text
+            x="237"
+            y="41"
+            textAnchor="middle"
+            fontSize="8"
+            fontWeight="700"
+            fill="#831843"
+          >
+            G12++ Tank
+          </text>
+          <text
+            x="237"
+            y="53"
+            textAnchor="middle"
+            fontSize="7"
+            fill="#db2777"
+          >
+            & 110A Alt
+          </text>
+
+          {/* Hot upper & Cold lower arrows */}
+          <line
+            x1="110"
+            y1="29"
+            x2="74"
+            y2="29"
+            stroke="#ef4444"
+            strokeWidth="2.5"
+          />
+          <line
+            x1="74"
+            y1="57"
+            x2="110"
+            y2="57"
+            stroke="#0ea5e9"
+            strokeWidth="2.5"
+          />
+          <line
+            x1="178"
+            y1="43"
+            x2="208"
+            y2="43"
+            stroke="#ec4899"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
+          />
+        </svg>
+      </CardShell>
+    </div>
+  );
+}

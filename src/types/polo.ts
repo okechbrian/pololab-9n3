@@ -7,6 +7,10 @@ export type ModuleId =
 
 export type Vec3 = [number, number, number];
 
+export type ThemeMode = 'light' | 'dark';
+
+export type RightPanelTab = 'overview' | 'diagnostics' | 'controls';
+
 export interface SensorReadoutSpec {
   label: string;
   pid: string;
@@ -21,6 +25,7 @@ export interface SensorReadoutSpec {
 export interface PoloPart {
   id: string;
   name: string;
+  shortLabel?: string;
   vwCode?: string;
   category: string;
   cameraPos: Vec3;
@@ -54,4 +59,15 @@ export interface PoloModule {
   defaultTargetPos: Vec3;
   parts: PoloPart[];
   plannedHighlights?: string[];
+}
+
+export interface VehicleProfile {
+  id: string;
+  make: string;
+  model: string;
+  year: string;
+  code: string;
+  drivetrain: string;
+  orientation: 'RHD' | 'LHD';
+  modules: PoloModule[];
 }

@@ -22,6 +22,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'engine-block',
       name: 'Cylinder Block, Head & Oil Sump',
+      shortLabel: 'Cylinder block',
       vwCode: 'EA111 BTS',
       category: 'Core Structure',
       cameraPos: [4.8, 2.2, 5.4],
@@ -44,6 +45,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'crankshaft',
       name: 'Forged Crankshaft & Flywheel Ring',
+      shortLabel: 'Crankshaft',
       vwCode: '03C 105',
       category: 'Bottom End',
       cameraPos: [3.8, -0.3, 4.2],
@@ -66,6 +68,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'pistons-rods',
       name: 'Pistons & Connecting Rods (1-3-4-2)',
+      shortLabel: 'Pistons & rods',
       vwCode: '03C 107',
       category: 'Bottom End',
       cameraPos: [2.8, 1.3, 4.1],
@@ -88,6 +91,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'timing-chain',
       name: 'Timing Chain, Sprockets & Hydraulic Tensioner',
+      shortLabel: 'Timing chain',
       vwCode: '03C 109',
       category: 'Timing & Valvetrain',
       cameraPos: [-5.4, 1.4, 3.8],
@@ -110,6 +114,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'camshafts',
       name: 'Twin Overhead Camshafts & 16V Valvetrain',
+      shortLabel: 'Camshafts',
       vwCode: 'DOHC 16V',
       category: 'Timing & Valvetrain',
       cameraPos: [3.5, 3.5, 3.8],
@@ -132,6 +137,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'ignition-coils',
       name: 'Coil-on-Plug Ignition Coils (4x)',
+      shortLabel: 'Ignition coils',
       vwCode: 'N70 / N127 / N291 / N292',
       category: 'Ignition',
       cameraPos: [2.6, 4.0, 3.4],
@@ -154,6 +160,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'intake-manifold',
       name: 'Composite Intake Manifold & Plenum',
+      shortLabel: 'Intake manifold',
       vwCode: '03C 129',
       category: 'Air & Exhaust',
       cameraPos: [3.2, 2.3, 5.2],
@@ -176,6 +183,7 @@ export const btsEngineModule: PoloModule = {
     {
       id: 'exhaust-manifold',
       name: 'Tubular Exhaust Manifold & Pre-Cat Collector',
+      shortLabel: 'Exhaust header',
       vwCode: '03C 253 / G39',
       category: 'Air & Exhaust',
       cameraPos: [3.2, 2.0, -5.2],

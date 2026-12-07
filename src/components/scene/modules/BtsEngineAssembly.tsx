@@ -2,10 +2,12 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { btsEngineModule } from '@/data/modules/btsEngine';
 import { usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
+import { useStudioTextures } from '../proceduralTextures';
 
 const CYL_X = [-1.65, -0.55, 0.55, 1.65] as const;
 const CRANK_Y = -0.75;
@@ -130,6 +132,9 @@ export default function BtsEngineAssembly() {
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const theme = usePoloStore((s) => s.theme);
+  const textures = useStudioTextures();
+  const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
   // Visual selection states per part
   const blockVis = usePartVisualState('engine-block');
@@ -389,12 +394,15 @@ export default function BtsEngineAssembly() {
               color="#94a3b8"
               metalness={0.68}
               roughness={0.35}
+              bumpMap={textures?.castAluminum}
+              bumpScale={0.012}
               transparent={blockTransparent}
               opacity={blockOpacity}
               depthWrite={!cutawayMode}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={18} />
           </mesh>
 
           {/* 4 Cylinder liner sleeves (always crisp inside cutaway) */}
@@ -436,12 +444,15 @@ export default function BtsEngineAssembly() {
               color="#cbd5e1"
               metalness={0.65}
               roughness={0.38}
+              bumpMap={textures?.castAluminum}
+              bumpScale={0.012}
               transparent={blockTransparent}
               opacity={cutawayMode ? (blockVis.isSelected ? 0.25 : 0.14) : 0.92}
               depthWrite={!cutawayMode}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={18} />
           </mesh>
 
           {/* Cam / Valve Cover */}
@@ -451,26 +462,44 @@ export default function BtsEngineAssembly() {
               color="#1e293b"
               metalness={0.35}
               roughness={0.6}
+              bumpMap={textures?.rubberGrain}
+              bumpScale={0.01}
               transparent={blockTransparent}
               opacity={cutawayMode ? (blockVis.isSelected ? 0.32 : 0.18) : 0.95}
               depthWrite={!cutawayMode}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
+            <Edges color={inkColor} threshold={18} />
           </mesh>
 
-          {/* Oil Sump Pan */}
+          {/* Oil Sump Pan + Amber Engine Oil Pool */}
           <mesh position={[0, -1.25, 0]} castShadow>
             <boxGeometry args={[4.25, 0.65, 1.38]} />
             <meshStandardMaterial
               color="#0f172a"
               metalness={0.5}
               roughness={0.48}
+              bumpMap={textures?.stampedSteel}
+              bumpScale={0.01}
               transparent={blockTransparent}
               opacity={cutawayMode ? (blockVis.isSelected ? 0.38 : 0.22) : 0.96}
               depthWrite={!cutawayMode}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
+            />
+            <Edges color={inkColor} threshold={18} />
+          </mesh>
+          <mesh position={[0, -1.42, 0]}>
+            <boxGeometry args={[4.02, 0.24, 1.22]} />
+            <meshStandardMaterial
+              color="#f59e0b"
+              emissive="#d97706"
+              emissiveIntensity={0.22}
+              roughness={0.2}
+              transparent
+              opacity={cutawayMode ? 0.48 : 0.0}
+              depthWrite={false}
             />
           </mesh>
 
@@ -566,9 +595,12 @@ export default function BtsEngineAssembly() {
                         color="#64748b"
                         metalness={0.85}
                         roughness={0.34}
+                        bumpMap={textures?.brushedSteel}
+                        bumpScale={0.008}
                         emissive={crankVis.emissive}
                         emissiveIntensity={crankVis.emissiveIntensity}
                       />
+                      <Edges color={inkColor} threshold={22} />
                     </mesh>
                   ))}
                 </group>
@@ -622,9 +654,12 @@ export default function BtsEngineAssembly() {
                     color="#e2e8f0"
                     metalness={0.86}
                     roughness={0.22}
+                    bumpMap={textures?.brushedSteel}
+                    bumpScale={0.008}
                     emissive={pistonVis.emissive}
                     emissiveIntensity={pistonVis.emissiveIntensity}
                   />
+                  <Edges color={inkColor} threshold={24} />
                 </mesh>
                 {/* 2 Compression rings + 1 oil ring */}
                 {[0.18, 0.14, 0.1].map((ry, ri) => (

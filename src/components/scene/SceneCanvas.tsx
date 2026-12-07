@@ -2,6 +2,7 @@
 
 import type { MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { usePoloStore } from '@/store/usePoloStore';
 import StudioLighting from './StudioLighting';
 import CameraRig from './CameraRig';
@@ -14,22 +15,34 @@ import CoolingChargingAssembly from './modules/CoolingChargingAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
+  leaderLineRef: MutableRefObject<SVGLineElement | null>;
 }
 
-export default function SceneCanvas({ pinElsRef }: SceneCanvasProps) {
+export default function SceneCanvas({
+  pinElsRef,
+  leaderLineRef,
+}: SceneCanvasProps) {
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
+  const theme = usePoloStore((s) => s.theme);
   const selectPart = usePoloStore((s) => s.selectPart);
+
+  const bgColor = theme === 'light' ? '#F9FBFD' : '#080C14';
 
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
       camera={{ position: [5.4, 3.1, 6.2], fov: 40, near: 0.1, far: 100 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: theme === 'light' ? 1.05 : 1.15,
+      }}
       onPointerMissed={() => selectPart(null)}
     >
-      <color attach="background" args={['#0B0F17']} />
-      <fog attach="fog" args={['#0B0F17', 16, 34]} />
+      <color attach="background" args={[bgColor]} />
+      <fog attach="fog" args={[bgColor, 18, 40]} />
 
       <StudioLighting />
       <CameraRig />
@@ -40,7 +53,7 @@ export default function SceneCanvas({ pinElsRef }: SceneCanvasProps) {
       {activeModuleId === 'steering-suspension' && <SteeringSuspensionAssembly />}
       {activeModuleId === 'cooling-charging' && <CoolingChargingAssembly />}
 
-      <PinProjector pinElsRef={pinElsRef} />
+      <PinProjector pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
     </Canvas>
   );
 }

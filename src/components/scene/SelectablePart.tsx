@@ -15,13 +15,15 @@ interface SelectablePartProps {
 export function usePartVisualState(partId: string) {
   const selectedPartId = usePoloStore((s) => s.selectedPartId);
   const hoveredPartId = usePoloStore((s) => s.hoveredPartId);
+  const theme = usePoloStore((s) => s.theme);
 
   const isSelected = selectedPartId === partId;
   const isHovered = hoveredPartId === partId;
   const isDimmed = Boolean(selectedPartId && selectedPartId !== partId);
 
-  const emissive = isSelected || isHovered ? '#38BDF8' : '#000000';
-  const emissiveIntensity = isSelected ? 0.42 : isHovered ? 0.22 : 0;
+  const highlightHex = theme === 'light' ? '#0284c7' : '#38BDF8';
+  const emissive = isSelected || isHovered ? highlightHex : '#000000';
+  const emissiveIntensity = isSelected ? 0.35 : isHovered ? 0.18 : 0;
 
   return {
     isSelected,

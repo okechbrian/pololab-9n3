@@ -1,0 +1,480 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Box,
+  Cpu,
+  Eye,
+  Layers,
+  Pause,
+  Play,
+  Sliders,
+  Tag,
+  Wrench,
+} from 'lucide-react';
+import { getPartById, MODULES_BY_ID, POLO_MODULES } from '@/data/modules';
+import { usePoloStore } from '@/store/usePoloStore';
+import type { SensorReadoutSpec } from '@/types/polo';
+import ModuleSchematics from './ModuleSchematics';
+
+function LiveTelemetryCard({
+  readouts,
+  isPlaying,
+  speed,
+}: {
+  readouts: SensorReadoutSpec[];
+  isPlaying: boolean;
+  speed: number;
+}) {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const id = window.setInterval(() => {
+      setTick((t) => t + 1);
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [isPlaying]);
+
+  return (
+    <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)]">
+          <Activity className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          Live OBD-II / VCDS Telemetry
+        </span>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+            isPlaying
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              isPlaying ? 'animate-pulse bg-emerald-500' : 'bg-amber-500'
+            }`}
+          />
+          {isPlaying ? 'LIVE' : 'PAUSED'}
+        </span>
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {readouts.map((spec, idx) => {
+          const val =
+            spec.nominal +
+            (spec.speedScale ?? 0) * (speed - 1) +
+            Math.sin(tick * (0.45 + idx * 0.2) + idx * 1.3) * spec.amplitude;
+          const formatted = val.toFixed(spec.decimals ?? 0);
+          return (
+            <div
+              key={spec.pid}
+              className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-2"
+            >
+              <div className="truncate text-[10px] font-medium text-[var(--ink-muted)]">
+                {spec.label}
+              </div>
+              <div className="tabular-nums mt-0.5 font-mono text-sm font-bold text-[var(--ink-primary)]">
+                {formatted}{' '}
+                <span className="text-[11px] font-normal text-[var(--accent-primary)]">
+                  {spec.unit}
+                </span>
+              </div>
+              <div className="mt-0.5 truncate font-mono text-[9px] text-[var(--ink-muted)]">
+                {spec.pid}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default function RightLessonPanel() {
+  const activeModuleId = usePoloStore((s) => s.activeModuleId);
+  const selectedPartId = usePoloStore((s) => s.selectedPartId);
+  const rightTab = usePoloStore((s) => s.rightTab);
+  const isPlaying = usePoloStore((s) => s.isPlaying);
+  const speed = usePoloStore((s) => s.speed);
+  const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const explodedView = usePoloStore((s) => s.explodedView);
+  const showLabels = usePoloStore((s) => s.showLabels);
+
+  const setActiveModule = usePoloStore((s) => s.setActiveModule);
+  const selectPart = usePoloStore((s) => s.selectPart);
+  const focusSelectedPart = usePoloStore((s) => s.focusSelectedPart);
+  const setRightTab = usePoloStore((s) => s.setRightTab);
+  const togglePlay = usePoloStore((s) => s.togglePlay);
+  const setSpeed = usePoloStore((s) => s.setSpeed);
+  const toggleCutaway = usePoloStore((s) => s.toggleCutaway);
+  const toggleExploded = usePoloStore((s) => s.toggleExploded);
+  const toggleLabels = usePoloStore((s) => s.toggleLabels);
+
+  const activeModule = MODULES_BY_ID[activeModuleId];
+  const selectedPart = getPartById(activeModuleId, selectedPartId);
+  const modIndex = POLO_MODULES.findIndex((m) => m.id === activeModuleId);
+  const prevMod = modIndex > 0 ? POLO_MODULES[modIndex - 1] : null;
+  const nextMod =
+    modIndex < POLO_MODULES.length - 1 ? POLO_MODULES[modIndex + 1] : null;
+
+  // Fallback telemetry readouts for Controls tab when no specific sensor is selected
+  const defaultReadouts: SensorReadoutSpec[] = [
+    {
+      label: 'Engine RPM',
+      pid: 'G28 Crank',
+      unit: 'rpm',
+      nominal: 780,
+      amplitude: 12,
+      speedScale: 1200,
+      decimals: 0,
+      normalRange: '720–840 idle',
+    },
+    {
+      label: 'System Voltage',
+      pid: 'Alt / J500',
+      unit: 'V',
+      nominal: 14.18,
+      amplitude: 0.08,
+      decimals: 2,
+      normalRange: '13.8–14.4 V',
+    },
+  ];
+
+  const activeReadouts =
+    selectedPart?.liveReadouts && selectedPart.liveReadouts.length > 0
+      ? selectedPart.liveReadouts
+      : defaultReadouts;
+
+  return (
+    <aside className="flex h-full w-[340px] xl:w-[385px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
+      {/* 3-Tab Header (Spark to Wheels style) */}
+      <div className="grid grid-cols-3 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
+        {[
+          { id: 'overview' as const, label: 'Overview', icon: BookOpen },
+          { id: 'diagnostics' as const, label: 'Diagnostics', icon: Wrench },
+          { id: 'controls' as const, label: 'Controls', icon: Sliders },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = rightTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setRightTab(tab.id)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+                isActive
+                  ? 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Body */}
+      <div className="studio-scroll flex-1 overflow-y-auto p-4">
+        {rightTab === 'overview' && (
+          <div className="space-y-4">
+            {/* Concise 2-sentence module brief with teal vertical bar */}
+            <div className="border-l-2 border-[var(--accent-primary)] pl-3">
+              <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">
+                {activeModule.title}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {activeModule.description}
+              </p>
+            </div>
+
+            {/* 2D Schematic Diagram Cards */}
+            <ModuleSchematics moduleId={activeModuleId} />
+
+            {/* Compact Key Specs */}
+            <div className="grid grid-cols-2 gap-2">
+              {activeModule.specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-2"
+                >
+                  <div className="text-[10px] text-[var(--ink-muted)]">
+                    {spec.label}
+                  </div>
+                  <div className="tabular-nums truncate text-xs font-semibold text-[var(--ink-primary)]">
+                    {spec.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {rightTab === 'diagnostics' && (
+          <div className="space-y-3.5">
+            {selectedPart ? (
+              <>
+                <div className="flex items-start justify-between gap-2 border-b border-[var(--border-card)] pb-3">
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                        {selectedPart.category}
+                      </span>
+                      {selectedPart.vwCode && (
+                        <span className="rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                          {selectedPart.vwCode}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1 font-display text-base font-bold text-[var(--ink-primary)]">
+                      {selectedPart.name}
+                    </h3>
+                  </div>
+                </div>
+
+                {selectedPart.liveReadouts &&
+                  selectedPart.liveReadouts.length > 0 && (
+                    <LiveTelemetryCard
+                      readouts={selectedPart.liveReadouts}
+                      isPlaying={isPlaying}
+                      speed={speed}
+                    />
+                  )}
+
+                <div>
+                  <h4 className="text-xs font-bold text-[var(--ink-primary)]">
+                    How it connects
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {selectedPart.howItWorks}
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    Common 9N3 Failure Symptoms
+                  </h4>
+                  <ul className="mt-1.5 space-y-1.5">
+                    {selectedPart.failureSymptoms.map((symptom, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-2 text-xs leading-snug text-[var(--ink-primary)]"
+                      >
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                        <span>{symptom}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {selectedPart.maintenanceNote && (
+                  <div className="rounded-xl border border-[var(--accent-primary)]/25 bg-[var(--accent-primary-soft)] p-3">
+                    <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-primary)]">
+                      <Wrench className="h-3.5 w-3.5" />
+                      Service, Fluid &amp; Torque Notes
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-primary)]">
+                      {selectedPart.maintenanceNote}
+                    </p>
+                  </div>
+                )}
+
+                {selectedPart.obdCodes && selectedPart.obdCodes.length > 0 && (
+                  <div>
+                    <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                      <Cpu className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                      Related OBD-II / VCDS Codes
+                    </h4>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {selectedPart.obdCodes.map((code) => (
+                        <span
+                          key={code}
+                          className="rounded-md border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-control)]"
+                        >
+                          {code}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  Select any component on the 3D cutaway or below to view 9N3
+                  failure symptoms, specs, and VCDS codes:
+                </p>
+                <div className="mt-3 space-y-1.5">
+                  {activeModule.parts.map((part) => (
+                    <button
+                      key={part.id}
+                      type="button"
+                      onClick={() => {
+                        selectPart(part.id);
+                        focusSelectedPart();
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3 py-2 text-left transition hover:border-[var(--accent-primary)] cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-semibold text-[var(--ink-primary)]">
+                          {part.name}
+                        </div>
+                        {part.vwCode && (
+                          <div className="font-mono text-[10px] text-[var(--accent-primary)]">
+                            {part.vwCode}
+                          </div>
+                        )}
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {rightTab === 'controls' && (
+          <div className="space-y-4">
+            {/* Speed & Playback */}
+            <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[var(--ink-primary)]">
+                  Simulation Speed
+                </span>
+                <span className="tabular-nums font-mono text-xs font-bold text-[var(--accent-control)]">
+                  {speed.toFixed(1)}×
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.1}
+                max={2.0}
+                step={0.1}
+                value={speed}
+                onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                aria-label="Animation speed"
+                className="studio-range mt-2.5 w-full"
+              />
+              <div className="mt-1 flex justify-between text-[10px] text-[var(--ink-muted)]">
+                <span>0.1× Slow-Mo</span>
+                <span>1.0× Nominal</span>
+                <span>2.0× Load</span>
+              </div>
+            </div>
+
+            {/* Cutaway / Exploded / Labels / Play Toggles */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                  isPlaying
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-primary)]'
+                }`}
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5" />
+                    Pause
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5" />
+                    Play
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleCutaway}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                  cutawayMode
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Cutaway
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleExploded}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                  explodedView
+                    ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                {explodedView ? (
+                  <Layers className="h-3.5 w-3.5" />
+                ) : (
+                  <Box className="h-3.5 w-3.5" />
+                )}
+                Exploded
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLabels}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                  showLabels
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
+                }`}
+              >
+                <Tag className="h-3.5 w-3.5" />
+                Labels
+              </button>
+            </div>
+
+            {/* Live Telemetry Readout */}
+            <LiveTelemetryCard
+              readouts={activeReadouts}
+              isPlaying={isPlaying}
+              speed={speed}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Sticky Lesson Footer */}
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3.5 py-2.5">
+        <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+          SYSTEM {activeModule.phase} OF {POLO_MODULES.length}
+        </span>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={!prevMod}
+            onClick={() => prevMod && setActiveModule(prevMod.id)}
+            aria-label="Previous system"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-primary)] transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={!nextMod}
+            onClick={() => nextMod && setActiveModule(nextMod.id)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <span>{nextMod ? nextMod.shortTitle : 'Complete'}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -22,6 +22,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'water-pump',
       name: 'Belt-Driven Water Pump & Impeller',
+      shortLabel: 'Water pump',
       vwCode: '03C 121 008',
       category: 'Cooling Circuit',
       cameraPos: [-4.2, 1.4, 4.0],
@@ -66,6 +67,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'thermostat-housing',
       name: 'Thermostat Housing & 87°C Valve',
+      shortLabel: 'Thermostat',
       vwCode: '03C 121 111',
       category: 'Cooling Circuit',
       cameraPos: [4.2, 1.8, 3.6],
@@ -108,6 +110,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'radiator-fan',
       name: 'Crossflow Radiator & Dual-Speed Fan',
+      shortLabel: 'Radiator & fan',
       vwCode: '6Q0 121 253 / F18',
       category: 'Cooling Circuit',
       cameraPos: [3.6, 2.0, 5.2],
@@ -150,6 +153,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'expansion-tank',
       name: 'Pressurized Expansion Tank & G32 Sensor',
+      shortLabel: 'Expansion tank',
       vwCode: '6Q0 121 407',
       category: 'Cooling Circuit',
       cameraPos: [4.2, 2.9, 3.8],
@@ -172,6 +176,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'alternator',
       name: '90A/110A Alternator & Voltage Regulator',
+      shortLabel: 'Alternator',
       vwCode: '03C 903 023 / C',
       category: 'Charging System',
       cameraPos: [-4.4, 2.4, 4.0],
@@ -215,6 +220,7 @@ export const coolingChargingModule: PoloModule = {
     {
       id: 'serpentine-belt',
       name: '6PK Serpentine Belt & Auto Tensioner',
+      shortLabel: '6PK belt',
       vwCode: '03C 145 933',
       category: 'Charging System',
       cameraPos: [-4.8, 0.9, 4.2],
