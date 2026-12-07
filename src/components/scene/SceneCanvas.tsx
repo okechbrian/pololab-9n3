@@ -9,6 +9,7 @@ import PinProjector from './PinProjector';
 import BtsEngineAssembly from './modules/BtsEngineAssembly';
 import Gearbox09gAssembly from './modules/Gearbox09gAssembly';
 import SensorMapAssembly from './modules/SensorMapAssembly';
+import SteeringSuspensionAssembly from './modules/SteeringSuspensionAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -35,6 +36,7 @@ export default function SceneCanvas({ pinElsRef }: SceneCanvasProps) {
       {activeModuleId === 'bts-engine' && <BtsEngineAssembly />}
       {activeModuleId === 'gearbox-09g' && <Gearbox09gAssembly />}
       {activeModuleId === 'sensor-map' && <SensorMapAssembly />}
+      {activeModuleId === 'steering-suspension' && <SteeringSuspensionAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} />
     </Canvas>

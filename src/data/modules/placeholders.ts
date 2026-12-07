@@ -1,32 +1,5 @@
 import type { PoloModule } from '@/types/polo';
 
-export const steeringSuspensionModule: PoloModule = {
-  id: 'steering-suspension',
-  title: 'Electro-Hydraulic Steering & Front Suspension',
-  shortTitle: 'Steering & Susp.',
-  subtitle: 'MacPherson Strut • TRW/Koyo EHPS • Console Bush',
-  phase: 4,
-  status: 'coming-soon',
-  difficulty: 'Beginner',
-  description:
-    'Front subframe geometry of the Polo 9N3 covering the MacPherson strut assembly, steering rack, TRW/Koyo electro-hydraulic power steering pump, and the famous rear lower-arm console bush wear point.',
-  specs: [
-    { label: 'Front Layout', value: 'MacPherson Strut + Subframe' },
-    { label: 'Steering Assist', value: 'TRW / Koyo Electro-Hydraulic' },
-    { label: 'PS Fluid', value: 'VW G 004 000 M2 (Green)' },
-    { label: 'Known Wear Item', value: 'Rear Control Arm Console Bush' },
-  ],
-  defaultCameraPos: [5.5, 3.0, 5.5],
-  defaultTargetPos: [0, 0, 0],
-  parts: [],
-  plannedHighlights: [
-    'Interactive MacPherson strut compression & steering knuckle pivot',
-    'TRW/Koyo EHPS pump + G250 steering angle sensor warning behavior',
-    'Lower wishbone control arm & 9N3 solid-rubber console bush upgrade',
-    'Drop link & anti-roll bar clunk diagnostic checkpoints',
-  ],
-};
-
 export const coolingChargingModule: PoloModule = {
   id: 'cooling-charging',
   title: 'Cooling & Charging Circuit',
