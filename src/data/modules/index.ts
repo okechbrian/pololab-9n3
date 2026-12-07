@@ -3,7 +3,7 @@ import { btsEngineModule } from './btsEngine';
 import { gearbox09gModule } from './gearbox09g';
 import { sensorMapModule } from './sensorMap';
 import { steeringSuspensionModule } from './steeringSuspension';
-import { coolingChargingModule } from './placeholders';
+import { coolingChargingModule } from './coolingCharging';
 
 export const POLO_MODULES: PoloModule[] = [
   btsEngineModule,
