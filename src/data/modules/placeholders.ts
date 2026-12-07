@@ -1,32 +1,5 @@
 import type { PoloModule } from '@/types/polo';
 
-export const gearbox09gModule: PoloModule = {
-  id: 'gearbox-09g',
-  title: '09G 6-Speed Automatic Transmission',
-  shortTitle: '09G Gearbox',
-  subtitle: 'Aisin TF-60SN • Torque Converter • ATF Loop',
-  phase: 2,
-  status: 'coming-soon',
-  difficulty: 'Advanced',
-  description:
-    'Interactive cutaway of the Aisin-sourced 09G 6-speed planetary automatic fitted to the 1.6L BTS Polo 9N3, including torque converter lockup, Lepelletier planetary gearset, valve body solenoids, and JWS 3309 ATF cooling loop.',
-  specs: [
-    { label: 'Transmission', value: 'VW 09G (Aisin TF-60SN)' },
-    { label: 'Gear Ratios', value: '6 Forward + Reverse' },
-    { label: 'ATF Spec', value: 'VW G 055 025 / JWS 3309' },
-    { label: 'Service Interval', value: 'Every 60,000 km (drain & fill)' },
-  ],
-  defaultCameraPos: [5.5, 3.0, 5.5],
-  defaultTargetPos: [0, 0, 0],
-  parts: [],
-  plannedHighlights: [
-    'Torque converter cutaway (impeller, turbine, stator & lock-up clutch)',
-    'Animated 6-speed planetary gearset power flow',
-    'Electro-hydraulic valve body & N91–N93 pressure control solenoids',
-    'Animated JWS 3309 ATF fluid circulation through the heat exchanger',
-  ],
-};
-
 export const sensorMapModule: PoloModule = {
   id: 'sensor-map',
   title: 'Engine Bay Sensor & OBD-II Diagnostic Map',
