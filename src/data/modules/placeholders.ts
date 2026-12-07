@@ -1,32 +1,5 @@
 import type { PoloModule } from '@/types/polo';
 
-export const sensorMapModule: PoloModule = {
-  id: 'sensor-map',
-  title: 'Engine Bay Sensor & OBD-II Diagnostic Map',
-  shortTitle: 'Sensor & OBD Map',
-  subtitle: 'G28 • G40 • G62 • G71/G42 • G39 • J338',
-  phase: 3,
-  status: 'coming-soon',
-  difficulty: 'Intermediate',
-  description:
-    'Spatial engine-bay diagnostic map showing where each critical 1.6L BTS sensor lives, how signals feed the ECU, and live simulated OBD-II / VCDS measuring block values.',
-  specs: [
-    { label: 'Diagnostic Bus', value: 'K-Line / CAN OBD-II (VCDS)' },
-    { label: 'Primary Timing', value: 'G28 Crank + G40 Cam' },
-    { label: 'Load & Fueling', value: 'G71/G42 MAP/IAT + G39 O2' },
-    { label: 'Thermal Input', value: 'G62 Coolant Temp Sensor' },
-  ],
-  defaultCameraPos: [5.5, 3.0, 5.5],
-  defaultTargetPos: [0, 0, 0],
-  parts: [],
-  plannedHighlights: [
-    'G28 Crankshaft Speed & G40 Camshaft Hall Sensor spatial locations',
-    'G62 Dual Coolant Temp Sensor & G71/G42 MAP/IAT manifold probes',
-    'G39 Upstream Lambda & J338 Electronic Throttle Body actuator',
-    'Simulated live OBD-II PID / VCDS readout cards in the inspector',
-  ],
-};
-
 export const steeringSuspensionModule: PoloModule = {
   id: 'steering-suspension',
   title: 'Electro-Hydraulic Steering & Front Suspension',

@@ -8,6 +8,7 @@ import CameraRig from './CameraRig';
 import PinProjector from './PinProjector';
 import BtsEngineAssembly from './modules/BtsEngineAssembly';
 import Gearbox09gAssembly from './modules/Gearbox09gAssembly';
+import SensorMapAssembly from './modules/SensorMapAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -33,6 +34,7 @@ export default function SceneCanvas({ pinElsRef }: SceneCanvasProps) {
 
       {activeModuleId === 'bts-engine' && <BtsEngineAssembly />}
       {activeModuleId === 'gearbox-09g' && <Gearbox09gAssembly />}
+      {activeModuleId === 'sensor-map' && <SensorMapAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} />
     </Canvas>

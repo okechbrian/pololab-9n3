@@ -7,6 +7,17 @@ export type ModuleId =
 
 export type Vec3 = [number, number, number];
 
+export interface SensorReadoutSpec {
+  label: string;
+  pid: string;
+  unit: string;
+  nominal: number;
+  amplitude: number;
+  speedScale?: number;
+  decimals?: number;
+  normalRange: string;
+}
+
 export interface PoloPart {
   id: string;
   name: string;
@@ -21,6 +32,7 @@ export interface PoloPart {
   failureSymptoms: string[];
   maintenanceNote?: string;
   obdCodes?: string[];
+  liveReadouts?: SensorReadoutSpec[];
 }
 
 export interface ModuleSpec {

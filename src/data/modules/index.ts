@@ -1,9 +1,9 @@
 import type { ModuleId, PoloModule, PoloPart } from '@/types/polo';
 import { btsEngineModule } from './btsEngine';
 import { gearbox09gModule } from './gearbox09g';
+import { sensorMapModule } from './sensorMap';
 import {
   coolingChargingModule,
-  sensorMapModule,
   steeringSuspensionModule,
 } from './placeholders';
 
