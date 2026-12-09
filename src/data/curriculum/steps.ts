@@ -375,4 +375,106 @@ export const MODULE_STEPS: Record<ModuleId, LessonStep[]> = {
       highlightPartId: 'fxe-electric-ac',
     },
   ],
+  'prado-1kd-diesel': [
+    {
+      step: 1,
+      title: 'VNT turbo boost',
+      subtitle: 'Adjustable Vanes',
+      description:
+        'Exhaust spins the VNT turbine while movable vanes narrow at low RPM to deliver instant boost through the intercooler without turbo lag.',
+      highlightPartId: 'kd-vnt-turbo',
+    },
+    {
+      step: 2,
+      title: '1,600-bar common rail',
+      subtitle: 'SCV + D-4D Injectors',
+      description:
+        'The HP3 pump and Suction Control Valve pressurize clean diesel up to 1,600 bar before injectors fire multi-stage pulses into compressed air.',
+      highlightPartId: 'kd-common-rail',
+    },
+    {
+      step: 3,
+      title: 'Compression ignition',
+      subtitle: '410 Nm Iron Block',
+      description:
+        'With no spark plugs, 17.9:1 air compression ignites atomized diesel instantly—making clean copper injector seals and oil pickup screens vital.',
+      highlightPartId: 'kd-iron-block',
+    },
+    {
+      step: 4,
+      title: 'Cooled diesel EGR',
+      subtitle: '100k Carbon Clean',
+      description:
+        'Metered exhaust cools combustion NOx; clean sticky soot/oil buildup from the EGR tract every 100,000 km to keep highway torque sharp.',
+      highlightPartId: 'kd-egr-cooler',
+    },
+  ],
+  'prado-4wd-transfer': [
+    {
+      step: 1,
+      title: '2.56:1 L4 planetary crawl',
+      subtitle: 'Low-Range Reduction',
+      description:
+        'Shifting into L4 at a dead stop routes gearbox output through the planetary reduction carrier, multiplying torque 2.56× for steep muddy climbs.',
+      highlightPartId: 'tcase-low-planetary',
+    },
+    {
+      step: 2,
+      title: 'Center diff traction split',
+      subtitle: 'Torsen + Lock Sleeve',
+      description:
+        'Unlocked for smooth Kampala tarmac turns; lock the center diff only on loose mud or gravel to force an unyielding 50:50 front/rear torque split.',
+      highlightPartId: 'tcase-center-diff',
+    },
+    {
+      step: 3,
+      title: 'Morse silent chain drop',
+      subtitle: 'Front Axle Output',
+      description:
+        'A heavy multi-row steel chain drops power sideways to the front driveshaft without noisy spur gears—keep 75W-90 oil fresh after flood crossings.',
+      highlightPartId: 'tcase-morse-chain',
+    },
+    {
+      step: 4,
+      title: 'Greaseable propshafts',
+      subtitle: '6 Zerk Nipples',
+      description:
+        'Tubular front and rear driveshafts absorb long suspension travel; greasing the slip yokes every service cures the classic Prado stop-start thump.',
+      highlightPartId: 'tcase-propshafts',
+    },
+  ],
+  'prado-double-wishbone': [
+    {
+      step: 1,
+      title: 'Parallelogram camber hold',
+      subtitle: 'Upper & Lower A-Arms',
+      description:
+        'Twin upper and lower wishbones keep heavy 4×4 tires planted square to the track across deep ruts and corrugated murram.',
+      highlightPartId: 'dw-upper-arm',
+    },
+    {
+      step: 2,
+      title: 'Load-bearing lower joint',
+      subtitle: '10k Safety Check',
+      description:
+        'The lower wishbone and lower ball joint carry the full front weight—always inspect for play and fit ONLY genuine Toyota lower ball joints.',
+      highlightPartId: 'dw-lower-arm-bj',
+    },
+    {
+      step: 3,
+      title: 'Coil-over murram damping',
+      subtitle: '6×139.7 Heavy Hub',
+      description:
+        'Large-bore shocks and heavy coils soak up washboard heat without carrying steering side loads, paired with 4-piston ventilated brakes.',
+      highlightPartId: 'dw-coilover-shock',
+    },
+    {
+      step: 4,
+      title: 'RHD hydraulic 4×4 rack',
+      subtitle: 'Right-Hand Drive',
+      description:
+        'High-pressure hydraulic steering assist turns heavy all-terrain tires effortlessly in mud; inspect rack bushes when highway steering feels vague.',
+      highlightPartId: 'dw-rhd-rack',
+    },
+  ],
 };

@@ -1,5 +1,10 @@
 import type { VehicleProfile } from '@/types/polo';
-import { AQUA_MODULES, FIELDER_MODULES, POLO_MODULES } from '@/data/modules';
+import {
+  AQUA_MODULES,
+  FIELDER_MODULES,
+  POLO_MODULES,
+  PRADO_MODULES,
+} from '@/data/modules';
 
 export const VEHICLES: VehicleProfile[] = [
   {
@@ -70,17 +75,17 @@ export const VEHICLES: VehicleProfile[] = [
     code: '3.0L 1KD-FTV / 1GD-FTV',
     drivetrain: '4WD • Common-Rail Turbo Diesel',
     orientation: 'RHD',
-    status: 'upcoming',
+    status: 'live',
     tier: 'Tier 3 • Upcountry 4×4',
     ugandaNotes:
-      'Backbone of NGO, corporate, and upcountry transport across Uganda. High-value diesel injector and 4WD transfer-case service knowledge.',
+      'Backbone of NGO, corporate, and upcountry transport across Uganda. Live 3D 1KD-FTV common-rail diesel & VNT turbo, H4/L4 4WD transfer case, and double-wishbone suspension.',
     keyFailures: [
       'Common-rail injector knock & black smoke from high-sulfur or water-contaminated diesel',
       'EGR carbon buildup & variable-nozzle turbo (VNT) sticking',
       'Double-wishbone upper/lower ball joints & steering rack wear off-road',
     ],
     singlePassUgx: 20000,
-    modules: [],
+    modules: PRADO_MODULES,
   },
   {
     id: 'subaru-forester-fb20',

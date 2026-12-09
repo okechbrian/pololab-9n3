@@ -10,6 +10,9 @@ import { fielderRhdEpsModule } from './fielderRhdEps';
 import { aquaEcvtPowerSplitModule } from './aquaEcvtPowerSplit';
 import { aquaHvBatteryInverterModule } from './aquaHvBatteryInverter';
 import { aquaAtkinsonEngineModule } from './aquaAtkinsonEngine';
+import { prado1kdDieselModule } from './prado1kdDiesel';
+import { prado4wdTransferModule } from './prado4wdTransfer';
+import { pradoDoubleWishboneModule } from './pradoDoubleWishbone';
 
 export const POLO_MODULES: PoloModule[] = [
   btsEngineModule,
@@ -31,6 +34,12 @@ export const AQUA_MODULES: PoloModule[] = [
   aquaAtkinsonEngineModule,
 ];
 
+export const PRADO_MODULES: PoloModule[] = [
+  prado1kdDieselModule,
+  prado4wdTransferModule,
+  pradoDoubleWishboneModule,
+];
+
 export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'bts-engine': btsEngineModule,
   'gearbox-09g': gearbox09gModule,
@@ -43,6 +52,9 @@ export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'aqua-ecvt-powersplit': aquaEcvtPowerSplitModule,
   'aqua-hv-battery-inverter': aquaHvBatteryInverterModule,
   'aqua-1nz-fxe-atkinson': aquaAtkinsonEngineModule,
+  'prado-1kd-diesel': prado1kdDieselModule,
+  'prado-4wd-transfer': prado4wdTransferModule,
+  'prado-double-wishbone': pradoDoubleWishboneModule,
 };
 
 export function getPartById(

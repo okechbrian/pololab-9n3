@@ -972,6 +972,92 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
     );
   }
 
+  if (moduleId === 'prado-1kd-diesel') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="1,600-BAR D-4D DIESEL & VNT FLOW"
+          caption="Clean filtered diesel pressurizes to 1,600 bar at the common rail while VNT vanes boost intake air through the top-mount intercooler."
+        >
+          <svg viewBox="0 0 280 86" className="w-full h-22">
+            <rect x="8" y="20" width="66" height="44" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="41" y="39" textAnchor="middle" fontSize="8" fontWeight="700" fill="#92400e">Water Trap</text>
+            <text x="41" y="51" textAnchor="middle" fontSize="7" fill="#b45309">HP3 + SCV</text>
+
+            <line x1="74" y1="42" x2="100" y2="42" stroke="#f59e0b" strokeWidth="2.5" />
+
+            <rect x="100" y="18" width="80" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
+            <text x="140" y="39" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0c4a6e">Common Rail</text>
+            <text x="140" y="51" textAnchor="middle" fontSize="7" fill="#0284c7">1,600 bar D-4D</text>
+
+            <line x1="180" y1="42" x2="206" y2="42" stroke="#0f766e" strokeWidth="2.5" />
+
+            <rect x="206" y="20" width="66" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.5" />
+            <text x="239" y="39" textAnchor="middle" fontSize="8" fontWeight="700" fill="#115e59">VNT Turbo</text>
+            <text x="239" y="51" textAnchor="middle" fontSize="7" fill="#0f766e">Intercooler</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'prado-4wd-transfer') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="4WD TRANSFER MODES (H4 vs L4 LOCK)"
+          caption="Use H4 Unlocked on Kampala tarmac; engage Center Diff Lock and 2.56:1 L4 only on loose mud, gravel, or steep upcountry tracks."
+        >
+          <svg viewBox="0 0 280 86" className="w-full h-22">
+            <rect x="10" y="18" width="76" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.4" />
+            <text x="48" y="38" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0c4a6e">H4 Open</text>
+            <text x="48" y="51" textAnchor="middle" fontSize="7" fill="#0284c7">1:1 Tarmac</text>
+
+            <rect x="102" y="18" width="76" height="48" rx="7" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" />
+            <text x="140" y="38" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#92400e">H4 Locked</text>
+            <text x="140" y="51" textAnchor="middle" fontSize="7" fill="#b45309">50:50 Murram</text>
+
+            <rect x="194" y="18" width="76" height="48" rx="7" fill="#fee2e2" stroke="#b83b28" strokeWidth="1.4" />
+            <text x="232" y="38" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#991b1b">L4 Crawl</text>
+            <text x="232" y="51" textAnchor="middle" fontSize="7" fill="#b83b28">2.56× Torque</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'prado-double-wishbone') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="DOUBLE-WISHBONE LOAD PATH"
+          caption="Twin A-arms keep camber flat over washouts while the lower ball joint carries full front weight—inspect for play every 10,000 km."
+        >
+          <svg viewBox="0 0 280 88" className="w-full h-22">
+            <rect x="20" y="20" width="26" height="50" rx="4" fill="#334155" />
+            <text x="33" y="48" textAnchor="middle" fontSize="7" fontWeight="700" fill="#ffffff">Frame</text>
+
+            {/* Upper Wishbone */}
+            <line x1="46" y1="26" x2="188" y2="26" stroke="#0f766e" strokeWidth="4" strokeLinecap="round" />
+            <text x="118" y="18" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#0f766e">Upper Wishbone (UCA)</text>
+
+            {/* Lower Wishbone */}
+            <line x1="46" y1="64" x2="192" y2="64" stroke="#475569" strokeWidth="5" strokeLinecap="round" />
+            <text x="118" y="79" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--ink-primary)">Lower Wishbone (LCA)</text>
+
+            {/* Lower Ball Joint Highlight */}
+            <circle cx="194" cy="64" r="6" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
+            <text x="238" y="68" textAnchor="middle" fontSize="7" fontWeight="700" fill="#d97706">Lower BJ ★</text>
+
+            {/* Tall Knuckle & Wheel */}
+            <line x1="194" y1="26" x2="194" y2="64" stroke="#64748b" strokeWidth="5" />
+            <rect x="206" y="20" width="16" height="50" rx="3" fill="#1e293b" />
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <CardShell

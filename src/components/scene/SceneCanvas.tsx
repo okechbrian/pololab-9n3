@@ -18,6 +18,9 @@ import FielderEpsSuspensionAssembly from './modules/FielderEpsSuspensionAssembly
 import AquaEcvtAssembly from './modules/AquaEcvtAssembly';
 import AquaHvBatteryAssembly from './modules/AquaHvBatteryAssembly';
 import AquaAtkinsonEngineAssembly from './modules/AquaAtkinsonEngineAssembly';
+import Prado1kdDieselAssembly from './modules/Prado1kdDieselAssembly';
+import PradoTransferCaseAssembly from './modules/PradoTransferCaseAssembly';
+import PradoDoubleWishboneAssembly from './modules/PradoDoubleWishboneAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -64,6 +67,9 @@ export default function SceneCanvas({
       {activeModuleId === 'aqua-ecvt-powersplit' && <AquaEcvtAssembly />}
       {activeModuleId === 'aqua-hv-battery-inverter' && <AquaHvBatteryAssembly />}
       {activeModuleId === 'aqua-1nz-fxe-atkinson' && <AquaAtkinsonEngineAssembly />}
+      {activeModuleId === 'prado-1kd-diesel' && <Prado1kdDieselAssembly />}
+      {activeModuleId === 'prado-4wd-transfer' && <PradoTransferCaseAssembly />}
+      {activeModuleId === 'prado-double-wishbone' && <PradoDoubleWishboneAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
     </Canvas>

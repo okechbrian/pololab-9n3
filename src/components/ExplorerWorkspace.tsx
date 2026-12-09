@@ -94,6 +94,11 @@ export default function ExplorerWorkspace() {
                 HV • 144V HYBRID
               </div>
             )}
+            {activeModule.id.startsWith('prado-') && (
+              <div className="rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-800 dark:text-amber-300 shadow-xs">
+                4×4 • 1KD-FTV RHD
+              </div>
+            )}
           </div>
 
           {/* Top-Right Circular Icon Controls (Spark to Wheels style) */}

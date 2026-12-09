@@ -9,7 +9,10 @@ export type ModuleId =
   | 'fielder-rhd-eps'
   | 'aqua-ecvt-powersplit'
   | 'aqua-hv-battery-inverter'
-  | 'aqua-1nz-fxe-atkinson';
+  | 'aqua-1nz-fxe-atkinson'
+  | 'prado-1kd-diesel'
+  | 'prado-4wd-transfer'
+  | 'prado-double-wishbone';
 
 export type Vec3 = [number, number, number];
 
