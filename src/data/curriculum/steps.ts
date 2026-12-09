@@ -171,4 +171,106 @@ export const MODULE_STEPS: Record<ModuleId, LessonStep[]> = {
       highlightPartId: 'alternator',
     },
   ],
+  'fielder-1nz-engine': [
+    {
+      step: 1,
+      title: 'MAF air metering',
+      subtitle: 'Hot-Wire Sensor',
+      description:
+        'Filtered air passes across the heated MAF wire so the Toyota ECM measures exact incoming air mass before opening the electronic throttle.',
+      highlightPartId: 'nz-intake-maf',
+    },
+    {
+      step: 2,
+      title: 'VVT-i hydraulic phasing',
+      subtitle: 'OCV Oil Pressure',
+      description:
+        'The Oil Control Valve routes clean 5W-30 oil into the intake cam phaser drum to shift intake valve opening timing for torque or economy.',
+      highlightPartId: 'nz-vvti-phaser',
+    },
+    {
+      step: 3,
+      title: 'Sequential 1-3-4-2 fire',
+      subtitle: 'Denso Coils + Injectors',
+      description:
+        'Four individual Denso coils ignite the compressed mixture while the offset crankshaft reduces piston side-load friction.',
+      highlightPartId: 'nz-coils-injectors',
+    },
+    {
+      step: 4,
+      title: 'Oil-bathed chain drive',
+      subtitle: '2:1 Timing Chain',
+      description:
+        'A maintenance-free roller chain and hydraulic tensioner synchronize both camshafts to the crankshaft for 250,000+ km with clean oil.',
+      highlightPartId: 'nz-timing-chain',
+    },
+  ],
+  'fielder-super-cvti': [
+    {
+      step: 1,
+      title: 'Smooth converter launch',
+      subtitle: 'Flex-Lockup',
+      description:
+        'The torque converter cushions takeoffs on steep Kampala hills and engages its lock-up clutch early above ~20 km/h for fuel economy.',
+      highlightPartId: 'cvt-torque-converter',
+    },
+    {
+      step: 2,
+      title: 'Primary pulley squeeze',
+      subtitle: 'Hydraulic Sheave',
+      description:
+        'As you accelerate, hydraulic pressure closes the movable primary cone, pushing the steel belt outward to a wider effective diameter.',
+      highlightPartId: 'cvt-primary-pulley',
+    },
+    {
+      step: 3,
+      title: 'Steel push-belt transfer',
+      subtitle: '400+ Steel Blocks',
+      description:
+        'Instead of pulling like a rubber belt, stacked steel V-elements push torque around the cones under high clamping force.',
+      highlightPartId: 'cvt-steel-belt',
+    },
+    {
+      step: 4,
+      title: 'CVTF-FE cooling & clamping',
+      subtitle: '35°C – 45°C Check',
+      description:
+        'The valve body clamps the secondary pulley and circulates Toyota CVTF-FE through the heat exchanger—never substitute red Dexron ATF.',
+      highlightPartId: 'cvt-valve-body',
+    },
+  ],
+  'fielder-rhd-eps': [
+    {
+      step: 1,
+      title: 'RHD column torque sense',
+      subtitle: 'Dry Electric EPS',
+      description:
+        'Turning the right-hand steering wheel twists an internal torsion bar; the torque sensor signals the column EPS motor immediately.',
+      highlightPartId: 'eps-column-motor',
+    },
+    {
+      step: 2,
+      title: 'Zero-fluid rack drive',
+      subtitle: 'Dry RHD Rack',
+      description:
+        'Electric assist multiplies your steering input straight into the dry rack-and-pinion—eliminating hydraulic pumps, hoses, and fluid leaks.',
+      highlightPartId: 'eps-dry-rack',
+    },
+    {
+      step: 3,
+      title: 'Murram impact damping',
+      subtitle: 'MacPherson + 4×100',
+      description:
+        'Front gas struts and coil springs absorb deep pothole hits while the lower control arm locates the wheel knuckle under braking.',
+      highlightPartId: 'eps-struts',
+    },
+    {
+      step: 4,
+      title: 'Anti-roll link stability',
+      subtitle: 'Drop Links & Bushes',
+      description:
+        'Vertical stabilizer links connect the torsion bar to the struts—worn link joints are the #1 source of light knocking on Kampala roads.',
+      highlightPartId: 'eps-stabilizer',
+    },
+  ],
 };

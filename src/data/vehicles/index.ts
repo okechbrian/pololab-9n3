@@ -1,5 +1,5 @@
 import type { VehicleProfile } from '@/types/polo';
-import { POLO_MODULES } from '@/data/modules';
+import { FIELDER_MODULES, POLO_MODULES } from '@/data/modules';
 
 export const VEHICLES: VehicleProfile[] = [
   {
@@ -30,17 +30,17 @@ export const VEHICLES: VehicleProfile[] = [
     code: '1.5L 1NZ-FE / Super CVT-i',
     drivetrain: 'FWD • VVT-i • CVT / Auto',
     orientation: 'RHD',
-    status: 'upcoming',
+    status: 'live',
     tier: 'Tier 1 • Uganda Mass Market',
     ugandaNotes:
-      'Uganda’s #1 everyday workhorse across Kampala commuters, families, and upcountry cargo. High demand for VVT-i timing and CVT fluid literacy.',
+      'Uganda’s #1 everyday workhorse across Kampala commuters, families, and upcountry cargo. Live 3D 1NZ-FE VVT-i engine, Super CVT-i variator pulleys, and RHD dry EPS.',
     keyFailures: [
       'Super CVT-i shudder & belt slip from wrong fluid or skipped 40,000 km changes',
       'Fuel injector & filter clogging from contaminated petrol',
       'Front strut mounts, lower arm bushes & stabilizer links on murram roads',
     ],
     singlePassUgx: 20000,
-    modules: [],
+    modules: FIELDER_MODULES,
   },
   {
     id: 'toyota-aqua-hybrid',

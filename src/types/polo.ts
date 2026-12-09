@@ -3,7 +3,10 @@ export type ModuleId =
   | 'gearbox-09g'
   | 'sensor-map'
   | 'steering-suspension'
-  | 'cooling-charging';
+  | 'cooling-charging'
+  | 'fielder-1nz-engine'
+  | 'fielder-super-cvti'
+  | 'fielder-rhd-eps';
 
 export type Vec3 = [number, number, number];
 

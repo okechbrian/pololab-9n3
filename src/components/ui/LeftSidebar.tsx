@@ -1,10 +1,11 @@
 'use client';
 
 import { ChevronDown, ChevronRight, LockOpen, Sparkles } from 'lucide-react';
-import { POLO_MODULES } from '@/data/modules';
+import { getVehicleById } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
 
 export default function LeftSidebar() {
+  const activeVehicleId = usePoloStore((s) => s.activeVehicleId);
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
   const visitedModules = usePoloStore((s) => s.visitedModules);
   const selectedPartId = usePoloStore((s) => s.selectedPartId);
@@ -19,9 +20,15 @@ export default function LeftSidebar() {
 
   if (!sidebarOpen) return null;
 
+  const vehicle = getVehicleById(activeVehicleId);
+  const modules = vehicle.modules;
+  const visitedCount = modules.filter((m) =>
+    visitedModules.includes(m.id)
+  ).length;
   const progressPct = Math.round(
-    (visitedModules.length / POLO_MODULES.length) * 100
+    (visitedCount / Math.max(1, modules.length)) * 100
   );
+  const paywallAfterIdx = Math.min(2, modules.length - 1);
 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
@@ -32,7 +39,7 @@ export default function LeftSidebar() {
             Chapters
           </h2>
           <span className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            {visitedModules.length} / {POLO_MODULES.length} Explored
+            {visitedCount} / {modules.length} Explored
           </span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-card-subtle)]">
@@ -45,7 +52,7 @@ export default function LeftSidebar() {
 
       {/* Chapters Accordion + Spark-to-Wheels Inline Warm Parchment Paywall Card */}
       <div className="studio-scroll flex-1 space-y-1.5 overflow-y-auto p-2.5">
-        {POLO_MODULES.map((mod, modIdx) => {
+        {modules.map((mod, modIdx) => {
           const isModuleActive = mod.id === activeModuleId;
           const isFreeTier = modIdx < 3;
 
@@ -134,8 +141,8 @@ export default function LeftSidebar() {
                 )}
               </div>
 
-              {/* Spark-to-Wheels Signature Inline Warm-Parchment Offer Card after Module 3 */}
-              {modIdx === 2 && !demoProUnlocked && (
+              {/* Spark-to-Wheels Signature Inline Warm-Parchment Offer Card */}
+              {modIdx === paywallAfterIdx && !demoProUnlocked && (
                 <div className="my-2.5 rounded-xl border border-[#dfd7c8] bg-[#f7f3ea] p-3 text-[#24211d] shadow-xs dark:border-amber-500/30 dark:bg-[#1e1a12] dark:text-amber-50">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-display text-[11px] font-bold tracking-wide uppercase">
@@ -168,7 +175,7 @@ export default function LeftSidebar() {
                 </div>
               )}
 
-              {modIdx === 2 && demoProUnlocked && (
+              {modIdx === paywallAfterIdx && demoProUnlocked && (
                 <div className="my-2 flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                   <LockOpen className="h-3.5 w-3.5 shrink-0" />
                   <span>All-Access Pro Unlocked</span>

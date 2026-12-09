@@ -12,6 +12,9 @@ import Gearbox09gAssembly from './modules/Gearbox09gAssembly';
 import SensorMapAssembly from './modules/SensorMapAssembly';
 import SteeringSuspensionAssembly from './modules/SteeringSuspensionAssembly';
 import CoolingChargingAssembly from './modules/CoolingChargingAssembly';
+import Fielder1nzEngineAssembly from './modules/Fielder1nzEngineAssembly';
+import FielderCvtAssembly from './modules/FielderCvtAssembly';
+import FielderEpsSuspensionAssembly from './modules/FielderEpsSuspensionAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -52,6 +55,9 @@ export default function SceneCanvas({
       {activeModuleId === 'sensor-map' && <SensorMapAssembly />}
       {activeModuleId === 'steering-suspension' && <SteeringSuspensionAssembly />}
       {activeModuleId === 'cooling-charging' && <CoolingChargingAssembly />}
+      {activeModuleId === 'fielder-1nz-engine' && <Fielder1nzEngineAssembly />}
+      {activeModuleId === 'fielder-super-cvti' && <FielderCvtAssembly />}
+      {activeModuleId === 'fielder-rhd-eps' && <FielderEpsSuspensionAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
     </Canvas>

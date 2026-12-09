@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { getVehicleById } from '@/data/vehicles';
 import type {
   ModuleId,
   PricingModalTab,
@@ -76,12 +77,21 @@ export const usePoloStore = create<PoloState>((set) => ({
   zoomToPartTick: 0,
 
   setActiveVehicle: (id) =>
-    set((state) => ({
-      activeVehicleId: id,
-      selectedPartId: null,
-      hoveredPartId: null,
-      cameraResetTick: state.cameraResetTick + 1,
-    })),
+    set((state) => {
+      const vehicle = getVehicleById(id);
+      const firstModId = vehicle.modules[0]?.id ?? state.activeModuleId;
+      return {
+        activeVehicleId: vehicle.id,
+        activeModuleId: firstModId,
+        visitedModules: state.visitedModules.includes(firstModId)
+          ? state.visitedModules
+          : [...state.visitedModules, firstModId],
+        selectedPartId: null,
+        hoveredPartId: null,
+        rightTab: 'overview',
+        cameraResetTick: state.cameraResetTick + 1,
+      };
+    }),
 
   setActiveModule: (id) =>
     set((state) => ({

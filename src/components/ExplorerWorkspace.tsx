@@ -81,9 +81,12 @@ export default function ExplorerWorkspace() {
             <div className="rounded-full bg-[#182430]/85 px-3 py-1 text-[11px] font-medium text-white shadow-sm backdrop-blur-xs">
               Drag to turn · Scroll to zoom
             </div>
-            {activeModule.id === 'steering-suspension' && (
+            {(activeModule.id === 'steering-suspension' ||
+              activeModule.id === 'fielder-rhd-eps') && (
               <div className="rounded-full border border-[var(--accent-primary)]/40 bg-[var(--bg-card)]/90 px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--accent-primary)] shadow-xs">
-                RHD • 6Q2
+                {activeModule.id === 'fielder-rhd-eps'
+                  ? 'RHD • DRY EPS'
+                  : 'RHD • 6Q2'}
               </div>
             )}
           </div>

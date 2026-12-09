@@ -42,6 +42,7 @@ const UGANDA_PAIN_POINTS = [
 ];
 
 export default function UgandaEduFooter() {
+  const setActiveVehicle = usePoloStore((s) => s.setActiveVehicle);
   const openPricingModal = usePoloStore((s) => s.openPricingModal);
 
   return (
@@ -70,8 +71,8 @@ export default function UgandaEduFooter() {
 
           <div className="grid grid-cols-2 gap-3 self-start">
             {[
-              { value: '5 / 5', label: 'Live 3D Polo Systems' },
-              { value: '6', label: 'Uganda Fleet Tracks' },
+              { value: '8', label: 'Live 3D Systems' },
+              { value: '2 / 6', label: 'Live Uganda Cars' },
               { value: '100%', label: 'Right-Hand Drive' },
               { value: 'UGX 35k', label: 'One-Time All-Access' },
             ].map((stat) => (
@@ -170,6 +171,7 @@ export default function UgandaEduFooter() {
                   {v.status === 'live' ? (
                     <a
                       href="#app"
+                      onClick={() => setActiveVehicle(v.id)}
                       className="font-bold text-[var(--accent-primary)] hover:underline"
                     >
                       Open 3D Lab ↑

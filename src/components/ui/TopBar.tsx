@@ -13,7 +13,6 @@ import {
   Sun,
   Wrench,
 } from 'lucide-react';
-import { POLO_MODULES } from '@/data/modules';
 import { getVehicleById, VEHICLES } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
 
@@ -23,6 +22,7 @@ export default function TopBar() {
   const sidebarOpen = usePoloStore((s) => s.sidebarOpen);
   const theme = usePoloStore((s) => s.theme);
   const demoProUnlocked = usePoloStore((s) => s.demoProUnlocked);
+  const setActiveVehicle = usePoloStore((s) => s.setActiveVehicle);
   const setActiveModule = usePoloStore((s) => s.setActiveModule);
   const toggleSidebar = usePoloStore((s) => s.toggleSidebar);
   const toggleTheme = usePoloStore((s) => s.toggleTheme);
@@ -69,8 +69,9 @@ export default function TopBar() {
             onClick={() => setVehicleOpen((v) => !v)}
             className="flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
           >
-            <span className="max-w-[145px] truncate xl:max-w-none">
-              {vehicle.year} VW {vehicle.model}
+            <span className="max-w-[155px] truncate xl:max-w-none">
+              {vehicle.year} {vehicle.make === 'Volkswagen' ? 'VW' : vehicle.make}{' '}
+              {vehicle.model}
             </span>
             <span className="rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
               {vehicle.orientation}
@@ -85,7 +86,7 @@ export default function TopBar() {
                   Uganda RHD Vehicle Catalog
                 </span>
                 <span className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
-                  1 Live · 5 Roadmap
+                  2 Live · 4 Roadmap
                 </span>
               </div>
 
@@ -99,7 +100,9 @@ export default function TopBar() {
                       type="button"
                       onClick={() => {
                         setVehicleOpen(false);
-                        if (!isLive) {
+                        if (isLive) {
+                          setActiveVehicle(v.id);
+                        } else {
                           openPricingModal('learners');
                         }
                       }}
@@ -161,7 +164,7 @@ export default function TopBar() {
         aria-label="Vehicle Systems"
         className="studio-scroll flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1"
       >
-        {POLO_MODULES.map((mod) => {
+        {vehicle.modules.map((mod) => {
           const isActive = mod.id === activeModuleId;
           return (
             <button

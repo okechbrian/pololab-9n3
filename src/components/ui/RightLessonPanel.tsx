@@ -18,7 +18,8 @@ import {
   Tag,
   Wrench,
 } from 'lucide-react';
-import { getPartById, MODULES_BY_ID, POLO_MODULES } from '@/data/modules';
+import { getPartById, MODULES_BY_ID } from '@/data/modules';
+import { getVehicleById } from '@/data/vehicles';
 import { MODULE_STEPS } from '@/data/curriculum/steps';
 import { usePoloStore } from '@/store/usePoloStore';
 import type { SensorReadoutSpec } from '@/types/polo';
@@ -99,6 +100,7 @@ function LiveTelemetryCard({
 }
 
 export default function RightLessonPanel() {
+  const activeVehicleId = usePoloStore((s) => s.activeVehicleId);
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
   const selectedPartId = usePoloStore((s) => s.selectedPartId);
   const rightTab = usePoloStore((s) => s.rightTab);
@@ -118,13 +120,17 @@ export default function RightLessonPanel() {
   const toggleExploded = usePoloStore((s) => s.toggleExploded);
   const toggleLabels = usePoloStore((s) => s.toggleLabels);
 
+  const vehicle = getVehicleById(activeVehicleId);
+  const modules = vehicle.modules;
   const activeModule = MODULES_BY_ID[activeModuleId];
   const activeSteps = MODULE_STEPS[activeModuleId] ?? [];
   const selectedPart = getPartById(activeModuleId, selectedPartId);
-  const modIndex = POLO_MODULES.findIndex((m) => m.id === activeModuleId);
-  const prevMod = modIndex > 0 ? POLO_MODULES[modIndex - 1] : null;
+  const modIndex = modules.findIndex((m) => m.id === activeModuleId);
+  const prevMod = modIndex > 0 ? modules[modIndex - 1] : null;
   const nextMod =
-    modIndex < POLO_MODULES.length - 1 ? POLO_MODULES[modIndex + 1] : null;
+    modIndex >= 0 && modIndex < modules.length - 1
+      ? modules[modIndex + 1]
+      : null;
 
   const defaultReadouts: SensorReadoutSpec[] = [
     {
@@ -306,7 +312,7 @@ export default function RightLessonPanel() {
                 <div>
                   <h4 className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    Common 9N3 Failure Symptoms
+                    Common Uganda Failure Symptoms
                   </h4>
                   <ul className="mt-1.5 space-y-1.5">
                     {selectedPart.failureSymptoms.map((symptom, idx) => (
@@ -495,7 +501,7 @@ export default function RightLessonPanel() {
       {/* Sticky Lesson Footer */}
       <div className="flex items-center justify-between gap-2 border-t border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3.5 py-2.5">
         <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-          CHAPTER {activeModule.phase} OF {POLO_MODULES.length}
+          CHAPTER {activeModule.phase} OF {modules.length}
         </span>
 
         <div className="flex items-center gap-1.5">

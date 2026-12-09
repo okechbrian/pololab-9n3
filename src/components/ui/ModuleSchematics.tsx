@@ -602,6 +602,290 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
     );
   }
 
+  if (moduleId === 'fielder-1nz-engine') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="VVT-i HYDRAULIC CAM PHASING"
+          caption="OCV routes pressurized 5W-30 oil into the intake phaser drum—retarded for smooth idle, advanced for mid-range torque."
+        >
+          <svg viewBox="0 0 280 86" className="w-full h-22">
+            <rect
+              x="12"
+              y="18"
+              width="72"
+              height="48"
+              rx="8"
+              fill="#e0f2fe"
+              stroke="#0284c7"
+              strokeWidth="1.4"
+            />
+            <text
+              x="48"
+              y="39"
+              textAnchor="middle"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#0c4a6e"
+            >
+              OCV Valve
+            </text>
+            <text
+              x="48"
+              y="52"
+              textAnchor="middle"
+              fontSize="7"
+              fill="#0284c7"
+            >
+              Mesh Filter
+            </text>
+
+            <line
+              x1="84"
+              y1="42"
+              x2="112"
+              y2="42"
+              stroke="#f59e0b"
+              strokeWidth="2.5"
+              strokeDasharray="4 2"
+            />
+
+            <circle
+              cx="144"
+              cy="42"
+              r="26"
+              fill="#ccfbf1"
+              stroke="#0f766e"
+              strokeWidth="2"
+            />
+            <text
+              x="144"
+              y="39"
+              textAnchor="middle"
+              fontSize="8"
+              fontWeight="700"
+              fill="#115e59"
+            >
+              VVT-i
+            </text>
+            <text
+              x="144"
+              y="50"
+              textAnchor="middle"
+              fontSize="7"
+              fill="#0f766e"
+            >
+              0°–42° CA
+            </text>
+
+            <line
+              x1="170"
+              y1="42"
+              x2="196"
+              y2="42"
+              stroke="var(--accent-primary)"
+              strokeWidth="2.2"
+            />
+
+            <rect
+              x="196"
+              y="18"
+              width="72"
+              height="48"
+              rx="8"
+              fill="#fef3c7"
+              stroke="#d97706"
+              strokeWidth="1.4"
+            />
+            <text
+              x="232"
+              y="39"
+              textAnchor="middle"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#16222e"
+            >
+              Intake Cam
+            </text>
+            <text
+              x="232"
+              y="52"
+              textAnchor="middle"
+              fontSize="7"
+              fill="#b45309"
+            >
+              1-3-4-2 Fire
+            </text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'fielder-super-cvti') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="CVT CONICAL PULLEY RATIO SHIFT"
+          caption="Low speed: narrow belt on Primary -> wide on Secondary (2.48:1). Highway: Primary squeezes wide -> Secondary opens (0.39:1)."
+        >
+          <svg viewBox="0 0 280 92" className="w-full h-24">
+            {/* Low Ratio (Left) */}
+            <text
+              x="68"
+              y="12"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="700"
+              fill="var(--accent-primary)"
+            >
+              LOW (2.48:1 LAUNCH)
+            </text>
+            <circle cx="40" cy="48" r="11" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+            <circle cx="96" cy="48" r="22" fill="#ccfbf1" stroke="#0f766e" strokeWidth="2" />
+            <line x1="40" y1="37" x2="96" y2="26" stroke="#f59e0b" strokeWidth="2.5" />
+            <line x1="40" y1="59" x2="96" y2="70" stroke="#f59e0b" strokeWidth="2.5" />
+            <text x="40" y="84" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">Pri</text>
+            <text x="96" y="84" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">Sec</text>
+
+            {/* Divider */}
+            <line x1="140" y1="18" x2="140" y2="82" stroke="var(--border-card)" strokeDasharray="3 3" />
+
+            {/* Overdrive Ratio (Right) */}
+            <text
+              x="212"
+              y="12"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="700"
+              fill="#b83b28"
+            >
+              OVERDRIVE (0.39:1)
+            </text>
+            <circle cx="184" cy="48" r="22" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+            <circle cx="240" cy="48" r="11" fill="#ccfbf1" stroke="#0f766e" strokeWidth="2" />
+            <line x1="184" y1="26" x2="240" y2="37" stroke="#f59e0b" strokeWidth="2.5" />
+            <line x1="184" y1="70" x2="240" y2="59" stroke="#f59e0b" strokeWidth="2.5" />
+            <text x="184" y="84" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">Pri</text>
+            <text x="240" y="84" textAnchor="middle" fontSize="7" fill="var(--ink-muted)">Sec</text>
+          </svg>
+        </CardShell>
+
+        <CardShell
+          title="TOYOTA CVTF-FE THERMAL CHECK"
+          caption="Use ONLY Toyota Genuine CVTF-FE / TC (never red Dexron ATF). Set overflow level idling in Park at 35°C–45°C."
+        >
+          <div className="space-y-1.5">
+            <div className="flex justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+              <span>Cold</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                35°C – 45°C LEVEL
+              </span>
+              <span>105°C+ Jam Heat</span>
+            </div>
+            <div className="flex h-3 overflow-hidden rounded-full border border-[var(--border-card)]">
+              <div className="w-[28%] bg-sky-400/50" />
+              <div className="w-[24%] bg-emerald-500" />
+              <div className="w-[48%] bg-rose-500/60" />
+            </div>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'fielder-rhd-eps') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="RHD DRY EPS vs HYDRAULIC (TOP VIEW)"
+          caption="Front ↑: Electric assist motor sits directly on the RIGHT-hand steering column—zero power steering fluid, pump, or hoses."
+        >
+          <svg viewBox="0 0 280 96" className="w-full h-24">
+            <text
+              x="140"
+              y="11"
+              textAnchor="middle"
+              fontSize="8"
+              fontWeight="700"
+              fill="var(--accent-primary)"
+            >
+              ▲ FRONT OF FIELDER / VITZ (RHD EPS)
+            </text>
+            <rect x="20" y="26" width="14" height="40" rx="3" fill="#334155" />
+            <rect x="246" y="26" width="14" height="40" rx="3" fill="#334155" />
+            <line
+              x1="34"
+              y1="56"
+              x2="246"
+              y2="56"
+              stroke="#64748b"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <text
+              x="86"
+              y="44"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="600"
+              fill="var(--ink-muted)"
+            >
+              No Hydraulic Pump / Fluid
+            </text>
+            {/* RHD Column + EPS Motor on RIGHT */}
+            <line
+              x1="194"
+              y1="56"
+              x2="206"
+              y2="82"
+              stroke="var(--accent-primary)"
+              strokeWidth="3.5"
+            />
+            <rect
+              x="206"
+              y="60"
+              width="24"
+              height="12"
+              rx="3"
+              fill="#0ea5e9"
+              stroke="#0369a1"
+            />
+            <text
+              x="218"
+              y="56"
+              textAnchor="middle"
+              fontSize="7"
+              fontWeight="700"
+              fill="#0284c7"
+            >
+              EPS Motor
+            </text>
+            <ellipse
+              cx="208"
+              cy="84"
+              rx="14"
+              ry="4.5"
+              fill="none"
+              stroke="#b83b28"
+              strokeWidth="2"
+            />
+            <text
+              x="154"
+              y="88"
+              textAnchor="middle"
+              fontSize="7.5"
+              fontWeight="700"
+              fill="#b83b28"
+            >
+              RHD Driver (R) →
+            </text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <CardShell
