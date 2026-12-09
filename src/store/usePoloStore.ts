@@ -1,11 +1,17 @@
 'use client';
 
 import { create } from 'zustand';
-import type { ModuleId, RightPanelTab, ThemeMode } from '@/types/polo';
+import type {
+  ModuleId,
+  PricingModalTab,
+  RightPanelTab,
+  ThemeMode,
+} from '@/types/polo';
 
 interface PoloState {
   activeVehicleId: string;
   activeModuleId: ModuleId;
+  visitedModules: ModuleId[];
   selectedPartId: string | null;
   hoveredPartId: string | null;
   isPlaying: boolean;
@@ -16,6 +22,9 @@ interface PoloState {
   sidebarOpen: boolean;
   theme: ThemeMode;
   rightTab: RightPanelTab;
+  pricingModalOpen: boolean;
+  pricingModalTab: PricingModalTab;
+  demoProUnlocked: boolean;
   cameraResetTick: number;
   cameraZoomTick: number;
   cameraZoomDir: 'in' | 'out';
@@ -35,6 +44,9 @@ interface PoloState {
   toggleSidebar: () => void;
   toggleTheme: () => void;
   setRightTab: (tab: RightPanelTab) => void;
+  openPricingModal: (tab?: PricingModalTab) => void;
+  closePricingModal: () => void;
+  toggleDemoProUnlocked: () => void;
   resetCamera: () => void;
   triggerZoom: (dir: 'in' | 'out') => void;
   triggerQuarterTurn: () => void;
@@ -43,6 +55,7 @@ interface PoloState {
 export const usePoloStore = create<PoloState>((set) => ({
   activeVehicleId: 'vw-polo-9n3',
   activeModuleId: 'bts-engine',
+  visitedModules: ['bts-engine'],
   selectedPartId: null,
   hoveredPartId: null,
   isPlaying: true,
@@ -53,6 +66,9 @@ export const usePoloStore = create<PoloState>((set) => ({
   sidebarOpen: true,
   theme: 'light',
   rightTab: 'overview',
+  pricingModalOpen: false,
+  pricingModalTab: 'learners',
+  demoProUnlocked: false,
   cameraResetTick: 0,
   cameraZoomTick: 0,
   cameraZoomDir: 'in',
@@ -70,6 +86,9 @@ export const usePoloStore = create<PoloState>((set) => ({
   setActiveModule: (id) =>
     set((state) => ({
       activeModuleId: id,
+      visitedModules: state.visitedModules.includes(id)
+        ? state.visitedModules
+        : [...state.visitedModules, id],
       selectedPartId: null,
       hoveredPartId: null,
       rightTab: 'overview',
@@ -102,6 +121,14 @@ export const usePoloStore = create<PoloState>((set) => ({
     set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
 
   setRightTab: (tab) => set({ rightTab: tab }),
+
+  openPricingModal: (tab = 'learners') =>
+    set({ pricingModalOpen: true, pricingModalTab: tab }),
+
+  closePricingModal: () => set({ pricingModalOpen: false }),
+
+  toggleDemoProUnlocked: () =>
+    set((state) => ({ demoProUnlocked: !state.demoProUnlocked })),
 
   resetCamera: () =>
     set((state) => ({

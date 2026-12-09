@@ -3,14 +3,18 @@
 import { useState } from 'react';
 import {
   CarFront,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Sparkles,
   Sun,
+  Wrench,
 } from 'lucide-react';
 import { POLO_MODULES } from '@/data/modules';
-import { getVehicleById } from '@/data/vehicles';
+import { getVehicleById, VEHICLES } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
 
 export default function TopBar() {
@@ -18,22 +22,24 @@ export default function TopBar() {
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
   const sidebarOpen = usePoloStore((s) => s.sidebarOpen);
   const theme = usePoloStore((s) => s.theme);
+  const demoProUnlocked = usePoloStore((s) => s.demoProUnlocked);
   const setActiveModule = usePoloStore((s) => s.setActiveModule);
   const toggleSidebar = usePoloStore((s) => s.toggleSidebar);
   const toggleTheme = usePoloStore((s) => s.toggleTheme);
+  const openPricingModal = usePoloStore((s) => s.openPricingModal);
 
   const [vehicleOpen, setVehicleOpen] = useState(false);
   const vehicle = getVehicleById(activeVehicleId);
 
   return (
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-card)] bg-[var(--bg-card)] px-3 sm:px-5">
-      {/* Left: Sidebar toggle, Brand Mark & Modular Vehicle Pill */}
-      <div className="flex items-center gap-2.5">
+    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-card)] bg-[var(--bg-card)] px-3 sm:px-4">
+      {/* Left: Sidebar toggle, Brand Mark & Uganda Multi-Vehicle Catalog Switcher */}
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={toggleSidebar}
-          title={sidebarOpen ? 'Hide systems list' : 'Show systems list'}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--ink-primary)] cursor-pointer"
+          title={sidebarOpen ? 'Hide chapters list' : 'Show chapters list'}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--ink-primary)] cursor-pointer"
         >
           {sidebarOpen ? (
             <PanelLeftClose className="h-4 w-4" />
@@ -42,24 +48,29 @@ export default function TopBar() {
           )}
         </button>
 
-        <div className="flex items-center gap-2">
+        <a href="#app" className="flex shrink-0 items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-sm">
             <CarFront className="h-4 w-4" />
           </div>
-          <span className="font-display text-base font-bold tracking-tight text-[var(--ink-primary)]">
-            PoloLab
-          </span>
-        </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-base font-bold tracking-tight text-[var(--ink-primary)]">
+              PoloLab
+            </span>
+            <span className="hidden xl:inline rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-[var(--accent-primary)] uppercase">
+              UG Academy
+            </span>
+          </div>
+        </a>
 
-        {/* Modular Vehicle Selector Pill */}
+        {/* Modular Uganda Fleet Selector Pill */}
         <div className="relative hidden md:block">
           <button
             type="button"
             onClick={() => setVehicleOpen((v) => !v)}
-            className="flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
+            className="flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
           >
-            <span>
-              {vehicle.year} {vehicle.make} {vehicle.model}
+            <span className="max-w-[145px] truncate xl:max-w-none">
+              {vehicle.year} VW {vehicle.model}
             </span>
             <span className="rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
               {vehicle.orientation}
@@ -68,26 +79,77 @@ export default function TopBar() {
           </button>
 
           {vehicleOpen && (
-            <div className="absolute top-10 left-0 z-40 w-64 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 shadow-xl">
-              <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                Active Vehicle Profile
+            <div className="absolute top-10 left-0 z-50 w-88 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 shadow-2xl">
+              <div className="flex items-center justify-between px-1 pb-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  Uganda RHD Vehicle Catalog
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                  1 Live · 5 Roadmap
+                </span>
               </div>
-              <div className="mt-1 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] p-2.5">
-                <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)]">
-                  <span>
-                    {vehicle.year} {vehicle.make} {vehicle.model}
-                  </span>
-                  <span className="font-mono text-[10px] text-[var(--accent-primary)]">
-                    {vehicle.orientation}
-                  </span>
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-                  {vehicle.code} • {vehicle.drivetrain}
-                </div>
+
+              <div className="studio-scroll max-h-80 space-y-1.5 overflow-y-auto pr-0.5">
+                {VEHICLES.map((v) => {
+                  const isLive = v.status === 'live';
+                  const isCurrent = v.id === activeVehicleId;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setVehicleOpen(false);
+                        if (!isLive) {
+                          openPricingModal('learners');
+                        }
+                      }}
+                      className={`w-full rounded-xl border p-2.5 text-left transition cursor-pointer ${
+                        isCurrent
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                          : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] hover:border-[var(--accent-primary)]/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--ink-primary)]">
+                          {v.make} {v.model}
+                        </span>
+                        {isLive ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 className="h-2.5 w-2.5" />
+                            LIVE 3D
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-300">
+                            <Clock className="h-2.5 w-2.5" />
+                            NEXT
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[var(--accent-primary)]">
+                        {v.year} · {v.code} · {v.orientation}
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--ink-muted)]">
+                        {v.ugandaNotes}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="mt-2 rounded-lg border border-dashed border-[var(--border-card)] px-2.5 py-2 text-[11px] text-[var(--ink-muted)]">
-                Modular vehicle registry active — additional models plug into{' '}
-                <code className="font-mono text-[10px]">VehicleProfile</code>.
+
+              <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-card)] pt-2">
+                <span className="text-[11px] text-[var(--ink-muted)]">
+                  All-Access covers every Uganda model
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVehicleOpen(false);
+                    openPricingModal('learners');
+                  }}
+                  className="text-[11px] font-bold text-[var(--accent-primary)] hover:underline cursor-pointer"
+                >
+                  UGX 35k Pass →
+                </button>
               </div>
             </div>
           )}
@@ -106,7 +168,7 @@ export default function TopBar() {
               key={mod.id}
               type="button"
               onClick={() => setActiveModule(mod.id)}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+              className={`shrink-0 rounded-lg px-2 py-1 text-xs font-medium transition cursor-pointer ${
                 isActive
                   ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] shadow-sm'
                   : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--ink-primary)]'
@@ -118,29 +180,53 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right: Optional Dark / Light Blueprint Theme Toggle */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title={
-          theme === 'light'
-            ? 'Switch to dark engineering mode'
-            : 'Switch to light blueprint mode'
-        }
-        className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
-      >
-        {theme === 'light' ? (
-          <>
-            <Moon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            <span className="hidden sm:inline">Dark</span>
-          </>
-        ) : (
-          <>
-            <Sun className="h-3.5 w-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Blueprint</span>
-          </>
-        )}
-      </button>
+      {/* Right: Uganda Commerce Tabs (OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => openPricingModal('tools')}
+          className="hidden lg:inline-flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--ink-primary)] cursor-pointer"
+        >
+          <Wrench className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          <span>OBD &amp; Parts</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openPricingModal('learners')}
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            demoProUnlocked
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              : 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>{demoProUnlocked ? 'Pro Active' : 'Pricing'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={
+            theme === 'light'
+              ? 'Switch to dark engineering mode'
+              : 'Switch to light blueprint mode'
+          }
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
+        >
+          {theme === 'light' ? (
+            <>
+              <Moon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Blueprint</span>
+            </>
+          )}
+        </button>
+      </div>
     </header>
   );
 }

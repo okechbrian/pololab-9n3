@@ -20,6 +20,8 @@ import TopBar from '@/components/ui/TopBar';
 import LeftSidebar from '@/components/ui/LeftSidebar';
 import RightLessonPanel from '@/components/ui/RightLessonPanel';
 import PinOverlay from '@/components/ui/PinOverlay';
+import PricingToolsModal from '@/components/ui/PricingToolsModal';
+import UgandaEduFooter from '@/components/ui/UgandaEduFooter';
 
 const SceneCanvas = dynamic(() => import('@/components/scene/SceneCanvas'), {
   ssr: false,
@@ -56,13 +58,18 @@ export default function ExplorerWorkspace() {
   return (
     <div
       data-theme={theme}
-      className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-shell)] text-[var(--ink-primary)] transition-colors duration-200"
+      className="min-h-screen w-full bg-[var(--bg-shell)] text-[var(--ink-primary)] transition-colors duration-200"
     >
-      <TopBar />
+      {/* Above-the-Fold Full-Viewport 3D Blueprint Workspace (#app) */}
+      <section
+        id="app"
+        className="flex h-screen w-full flex-col overflow-hidden"
+      >
+        <TopBar />
 
-      {/* 3-Column Blueprint Studio Workspace */}
-      <div className="flex flex-1 gap-3 overflow-hidden p-3">
-        <LeftSidebar />
+        {/* 3-Column Blueprint Studio Workspace */}
+        <div className="flex flex-1 gap-3 overflow-hidden p-3">
+          <LeftSidebar />
 
         {/* Center 3D Viewport Card */}
         <main className="relative flex-1 overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-canvas)] shadow-sm">
@@ -192,8 +199,15 @@ export default function ExplorerWorkspace() {
           </div>
         </main>
 
-        <RightLessonPanel />
-      </div>
+          <RightLessonPanel />
+        </div>
+      </section>
+
+      {/* Below-the-Fold Uganda Educational Reference Guide & Fleet Roadmap */}
+      <UgandaEduFooter />
+
+      {/* UGX Pricing, TVET B2B & Local OBD/Parts Modal */}
+      <PricingToolsModal />
     </div>
   );
 }

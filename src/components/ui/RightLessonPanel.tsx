@@ -11,6 +11,7 @@ import {
   Cpu,
   Eye,
   Layers,
+  ListOrdered,
   Pause,
   Play,
   Sliders,
@@ -18,6 +19,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { getPartById, MODULES_BY_ID, POLO_MODULES } from '@/data/modules';
+import { MODULE_STEPS } from '@/data/curriculum/steps';
 import { usePoloStore } from '@/store/usePoloStore';
 import type { SensorReadoutSpec } from '@/types/polo';
 import ModuleSchematics from './ModuleSchematics';
@@ -117,13 +119,13 @@ export default function RightLessonPanel() {
   const toggleLabels = usePoloStore((s) => s.toggleLabels);
 
   const activeModule = MODULES_BY_ID[activeModuleId];
+  const activeSteps = MODULE_STEPS[activeModuleId] ?? [];
   const selectedPart = getPartById(activeModuleId, selectedPartId);
   const modIndex = POLO_MODULES.findIndex((m) => m.id === activeModuleId);
   const prevMod = modIndex > 0 ? POLO_MODULES[modIndex - 1] : null;
   const nextMod =
     modIndex < POLO_MODULES.length - 1 ? POLO_MODULES[modIndex + 1] : null;
 
-  // Fallback telemetry readouts for Controls tab when no specific sensor is selected
   const defaultReadouts: SensorReadoutSpec[] = [
     {
       label: 'Engine RPM',
@@ -152,12 +154,13 @@ export default function RightLessonPanel() {
       : defaultReadouts;
 
   return (
-    <aside className="flex h-full w-[340px] xl:w-[385px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
-      {/* 3-Tab Header (Spark to Wheels style) */}
-      <div className="grid grid-cols-3 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
+    <aside className="flex h-full w-[345px] xl:w-[390px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
+      {/* 4-Tab Header (Spark to Wheels Overview / Steps / Controls + Uganda Diagnostics) */}
+      <div className="grid grid-cols-4 gap-0.5 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
         {[
           { id: 'overview' as const, label: 'Overview', icon: BookOpen },
-          { id: 'diagnostics' as const, label: 'Diagnostics', icon: Wrench },
+          { id: 'steps' as const, label: 'Steps', icon: ListOrdered },
+          { id: 'diagnostics' as const, label: 'Faults', icon: Wrench },
           { id: 'controls' as const, label: 'Controls', icon: Sliders },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -167,13 +170,13 @@ export default function RightLessonPanel() {
               key={tab.id}
               type="button"
               onClick={() => setRightTab(tab.id)}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                 isActive
                   ? 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>{tab.label}</span>
             </button>
           );
@@ -184,7 +187,6 @@ export default function RightLessonPanel() {
       <div className="studio-scroll flex-1 overflow-y-auto p-4">
         {rightTab === 'overview' && (
           <div className="space-y-4">
-            {/* Concise 2-sentence module brief with teal vertical bar */}
             <div className="border-l-2 border-[var(--accent-primary)] pl-3">
               <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">
                 {activeModule.title}
@@ -194,10 +196,8 @@ export default function RightLessonPanel() {
               </p>
             </div>
 
-            {/* 2D Schematic Diagram Cards */}
             <ModuleSchematics moduleId={activeModuleId} />
 
-            {/* Compact Key Specs */}
             <div className="grid grid-cols-2 gap-2">
               {activeModule.specs.map((spec) => (
                 <div
@@ -213,6 +213,53 @@ export default function RightLessonPanel() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {rightTab === 'steps' && (
+          <div className="space-y-2.5">
+            <p className="text-xs text-[var(--ink-muted)]">
+              Follow the mechanical sequence step by step. Click any card to
+              spotlight and zoom into that component in 3D.
+            </p>
+            {activeSteps.map((step) => {
+              const isHighlighted =
+                step.highlightPartId && selectedPartId === step.highlightPartId;
+              return (
+                <button
+                  key={step.step}
+                  type="button"
+                  onClick={() => {
+                    if (step.highlightPartId) {
+                      selectPart(step.highlightPartId);
+                      focusSelectedPart();
+                    }
+                  }}
+                  className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
+                    isHighlighted
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] shadow-xs'
+                      : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] hover:border-[var(--accent-primary)]/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] font-mono text-[10px] font-bold text-white">
+                        {step.step}
+                      </span>
+                      <span className="font-display text-xs font-bold text-[var(--ink-primary)]">
+                        {step.title}
+                      </span>
+                    </div>
+                    <span className="rounded bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[var(--accent-primary)]">
+                      {step.subtitle}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {step.description}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -308,8 +355,8 @@ export default function RightLessonPanel() {
             ) : (
               <div>
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Select any component on the 3D cutaway or below to view 9N3
-                  failure symptoms, specs, and VCDS codes:
+                  Select any component on the 3D cutaway or below to view
+                  failure symptoms, fluid specs, and OBD codes:
                 </p>
                 <div className="mt-3 space-y-1.5">
                   {activeModule.parts.map((part) => (
@@ -343,7 +390,6 @@ export default function RightLessonPanel() {
 
         {rightTab === 'controls' && (
           <div className="space-y-4">
-            {/* Speed & Playback */}
             <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[var(--ink-primary)]">
@@ -370,7 +416,6 @@ export default function RightLessonPanel() {
               </div>
             </div>
 
-            {/* Cutaway / Exploded / Labels / Play Toggles */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -438,7 +483,6 @@ export default function RightLessonPanel() {
               </button>
             </div>
 
-            {/* Live Telemetry Readout */}
             <LiveTelemetryCard
               readouts={activeReadouts}
               isPlaying={isPlaying}
@@ -451,7 +495,7 @@ export default function RightLessonPanel() {
       {/* Sticky Lesson Footer */}
       <div className="flex items-center justify-between gap-2 border-t border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3.5 py-2.5">
         <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-          SYSTEM {activeModule.phase} OF {POLO_MODULES.length}
+          CHAPTER {activeModule.phase} OF {POLO_MODULES.length}
         </span>
 
         <div className="flex items-center gap-1.5">

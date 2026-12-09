@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'PoloLab — Interactive 3D Automotive Explorer (2006 VW Polo 9N3 RHD)',
+  title: 'PoloLab — Uganda 3D Automotive Academy (VW Polo 9N3 RHD & Fleet Lab)',
   description:
-    'Interactive browser-based 3D cutaway engineering studio inspired by Spark to Wheels — starting with the 2006 Volkswagen Polo 9N3 (RHD, 1.6L BTS 16V / 09G 6-Speed Auto).',
+    'Interactive browser-based 3D cutaway automotive learning platform built for Uganda’s Right-Hand Drive fleet — starting with the 2006 VW Polo 9N3 (1.6L BTS / 09G) and expanding to Toyota Fielder, Aqua Hybrid, Prado, Subaru, and Mazda.',
 };
 
 export default function RootLayout({
@@ -37,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlow.variable} ${barlowSemiCondensed.variable} ${jetbrainsMono.variable}`}
+      className={`${barlow.variable} ${barlowSemiCondensed.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="antialiased overflow-hidden">{children}</body>
+      <body className="antialiased overflow-x-hidden">{children}</body>
     </html>
   );
 }

@@ -9,7 +9,9 @@ export type Vec3 = [number, number, number];
 
 export type ThemeMode = 'light' | 'dark';
 
-export type RightPanelTab = 'overview' | 'diagnostics' | 'controls';
+export type RightPanelTab = 'overview' | 'steps' | 'diagnostics' | 'controls';
+
+export type PricingModalTab = 'learners' | 'schools' | 'tools';
 
 export interface SensorReadoutSpec {
   label: string;
@@ -20,6 +22,14 @@ export interface SensorReadoutSpec {
   speedScale?: number;
   decimals?: number;
   normalRange: string;
+}
+
+export interface LessonStep {
+  step: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  highlightPartId?: string;
 }
 
 export interface PoloPart {
@@ -69,5 +79,10 @@ export interface VehicleProfile {
   code: string;
   drivetrain: string;
   orientation: 'RHD' | 'LHD';
+  status: 'live' | 'upcoming';
+  tier: string;
+  ugandaNotes: string;
+  keyFailures: string[];
+  singlePassUgx: number;
   modules: PoloModule[];
 }
