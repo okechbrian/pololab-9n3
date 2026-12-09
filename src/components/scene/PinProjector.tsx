@@ -11,6 +11,16 @@ interface PinProjectorProps {
   leaderLineRef: MutableRefObject<SVGLineElement | null>;
 }
 
+interface ProjectedPin {
+  id: string;
+  el: HTMLButtonElement;
+  x: number;
+  y: number;
+}
+
+const MIN_DX = 118;
+const MIN_DY = 31;
+
 export default function PinProjector({
   pinElsRef,
   leaderLineRef,
@@ -35,7 +45,7 @@ export default function PinProjector({
     const halfW = size.width * 0.5;
     const halfH = size.height * 0.5;
 
-    let selectedVisible = false;
+    const visiblePins: ProjectedPin[] = [];
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
@@ -78,16 +88,56 @@ export default function PinProjector({
 
       const x = projVec.x * halfW + halfW;
       const y = -projVec.y * halfH + halfH;
+      visiblePins.push({ id: part.id, el, x, y });
+    }
 
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
+    // 4-pass lightweight 2D anti-overlap repulsion so floating pills stay crisp
+    const padX = Math.min(74, size.width * 0.16);
+    const padYTop = 58;
+    const padYBot = Math.max(62, size.height - 56);
+    const maxX = Math.max(padX + 10, size.width - padX);
 
-      if (part.id === selectedPartId && leaderLineRef.current) {
+    for (let iter = 0; iter < 4; iter++) {
+      for (let i = 0; i < visiblePins.length; i++) {
+        for (let j = i + 1; j < visiblePins.length; j++) {
+          const a = visiblePins[i];
+          const b = visiblePins[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const overlapX = MIN_DX - Math.abs(dx);
+          const overlapY = MIN_DY - Math.abs(dy);
+
+          if (overlapX > 0 && overlapY > 0) {
+            // Prefer gentle vertical nudge so horizontal 3D alignment stays intuitive
+            const pushY = (overlapY * 0.54) * (dy >= 0 ? 1 : -1);
+            const pushX = (overlapX * 0.12) * (dx >= 0 ? 1 : -1);
+            a.y -= pushY;
+            b.y += pushY;
+            a.x -= pushX;
+            b.x += pushX;
+          }
+        }
+      }
+
+      for (let i = 0; i < visiblePins.length; i++) {
+        const p = visiblePins[i];
+        p.x = Math.min(maxX, Math.max(padX, p.x));
+        p.y = Math.min(padYBot, Math.max(padYTop, p.y));
+      }
+    }
+
+    let selectedVisible = false;
+    for (let i = 0; i < visiblePins.length; i++) {
+      const p = visiblePins[i];
+      p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      p.el.style.opacity = '1';
+      p.el.style.pointerEvents = 'auto';
+
+      if (p.id === selectedPartId && leaderLineRef.current) {
         leaderLineRef.current.setAttribute('x1', '280');
         leaderLineRef.current.setAttribute('y1', '104');
-        leaderLineRef.current.setAttribute('x2', x.toFixed(1));
-        leaderLineRef.current.setAttribute('y2', y.toFixed(1));
+        leaderLineRef.current.setAttribute('x2', p.x.toFixed(1));
+        leaderLineRef.current.setAttribute('y2', p.y.toFixed(1));
         leaderLineRef.current.setAttribute('opacity', '0.85');
         selectedVisible = true;
       }

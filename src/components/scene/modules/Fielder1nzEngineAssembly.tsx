@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { fielder1nzEngineModule } from '@/data/modules/fielder1nzEngine';
-import { usePoloStore } from '@/store/usePoloStore';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
 
@@ -36,6 +36,7 @@ export default function Fielder1nzEngineAssembly() {
   const pistonRefs = useRef<(THREE.Group | null)[]>([]);
   const rodRefs = useRef<(THREE.Group | null)[]>([]);
   const sparkRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const chamberRefs = useRef<(THREE.Mesh | null)[]>([]);
   const chainLinkRefs = useRef<(THREE.Mesh | null)[]>([]);
 
   const blockState = usePartVisualState('nz-block');
@@ -68,6 +69,10 @@ export default function Fielder1nzEngineAssembly() {
       crankAngleRef.current += dt * speed * 4.4;
     }
     const theta = crankAngleRef.current;
+    const deg720 = (((theta * 180) / Math.PI) % 720 + 720) % 720;
+    livePhaseRef.crankDeg = Math.round(deg720);
+    const firingOrder: (1 | 2 | 3 | 4)[] = [1, 3, 4, 2];
+    livePhaseRef.firingCyl = firingOrder[Math.floor(deg720 / 180) % 4];
 
     if (crankGroupRef.current) {
       crankGroupRef.current.rotation.x = theta;
@@ -103,15 +108,32 @@ export default function Fielder1nzEngineAssembly() {
       }
 
       const spark = sparkRefs.current[i];
+      const cycle =
+        (((theta - FIRING_OFFSET[i]) % (Math.PI * 4)) + Math.PI * 4) %
+        (Math.PI * 4);
       if (spark) {
-        const cycle =
-          (((theta - FIRING_OFFSET[i]) % (Math.PI * 4)) + Math.PI * 4) %
-          (Math.PI * 4);
         const firing = cycle < 0.26;
         spark.visible = firing;
         if (firing) {
           const s = 1 + (0.26 - cycle) * 2.4;
           spark.scale.set(s, s, s);
+        }
+      }
+      const chamber = chamberRefs.current[i];
+      if (chamber) {
+        const mat = chamber.material as THREE.MeshBasicMaterial;
+        if (cycle < Math.PI) {
+          mat.color.set('#f59e0b');
+          mat.opacity = 0.42;
+        } else if (cycle < Math.PI * 2) {
+          mat.color.set('#ef4444');
+          mat.opacity = 0.28;
+        } else if (cycle < Math.PI * 3) {
+          mat.color.set('#38bdf8');
+          mat.opacity = 0.3;
+        } else {
+          mat.color.set('#94a3b8');
+          mat.opacity = 0.22;
         }
       }
     }
@@ -192,19 +214,35 @@ export default function Fielder1nzEngineAssembly() {
           <Edges color={edgeColor} threshold={20} />
         </mesh>
 
-        {/* Cylinder Liners */}
+        {/* Cylinder Liners + Dynamic 4-Stroke Phase Glow */}
         {CYL_X.map((x, idx) => (
-          <mesh key={idx} position={[x, 0.16, 0]}>
-            <cylinderGeometry args={[0.27, 0.27, 0.96, 28, 1, true]} />
-            <meshStandardMaterial
-              color="#94a3b8"
-              metalness={0.7}
-              roughness={0.28}
-              transparent
-              opacity={cutawayMode ? 0.28 : 0.7}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
+          <group key={idx} position={[x, 0.16, 0]}>
+            <mesh>
+              <cylinderGeometry args={[0.27, 0.27, 0.96, 28, 1, true]} />
+              <meshStandardMaterial
+                color="#94a3b8"
+                metalness={0.7}
+                roughness={0.28}
+                transparent
+                opacity={cutawayMode ? 0.28 : 0.7}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+            <mesh
+              ref={(el) => {
+                chamberRefs.current[idx] = el;
+              }}
+              position={[0, 0.42, 0]}
+            >
+              <cylinderGeometry args={[0.24, 0.24, 0.28, 22]} />
+              <meshBasicMaterial
+                color="#f59e0b"
+                transparent
+                opacity={0.32}
+                depthWrite={false}
+              />
+            </mesh>
+          </group>
         ))}
       </SelectablePart>
 

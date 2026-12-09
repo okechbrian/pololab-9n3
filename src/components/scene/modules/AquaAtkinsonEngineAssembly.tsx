@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { aquaAtkinsonEngineModule } from '@/data/modules/aquaAtkinsonEngine';
-import { usePoloStore } from '@/store/usePoloStore';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
 
@@ -53,6 +53,10 @@ export default function AquaAtkinsonEngineAssembly() {
       phaseRef.current += dt * speed * 3.8;
     }
     const theta = phaseRef.current;
+    const deg720 = (((theta * 180) / Math.PI) % 720 + 720) % 720;
+    livePhaseRef.crankDeg = Math.round(deg720);
+    const firingOrder: (1 | 2 | 3 | 4)[] = [1, 3, 4, 2];
+    livePhaseRef.firingCyl = firingOrder[Math.floor(deg720 / 180) % 4];
 
     if (crankRef.current) crankRef.current.rotation.x = theta;
     if (wpImpellerRef.current) wpImpellerRef.current.rotation.x = theta * 1.6;

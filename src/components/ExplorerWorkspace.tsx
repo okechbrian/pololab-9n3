@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  BookOpen,
   Box,
   Eye,
   Home,
@@ -50,6 +51,7 @@ export default function ExplorerWorkspace() {
   const triggerZoom = usePoloStore((s) => s.triggerZoom);
   const triggerQuarterTurn = usePoloStore((s) => s.triggerQuarterTurn);
   const resetCamera = usePoloStore((s) => s.resetCamera);
+  const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
 
   const activeModule = MODULES_BY_ID[activeModuleId];
   const pinElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -168,7 +170,17 @@ export default function ExplorerWorkspace() {
             </button>
           </div>
 
-          {/* Bottom-Right Segmented Camera Pill (+ | - | Quarter Turn | Reset) */}
+            {/* Mobile Bottom-Left Lesson / Faults Drawer Button (<1024px) */}
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card)]/95 px-3 py-1.5 text-xs font-bold text-[var(--accent-primary)] shadow-md backdrop-blur-xs lg:hidden cursor-pointer"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Lesson &amp; Faults</span>
+            </button>
+
+            {/* Bottom-Right Segmented Camera Pill (+ | - | Quarter Turn | Reset) */}
           <div className="absolute right-3 bottom-3 z-20 flex items-center overflow-hidden rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
             <button
               type="button"

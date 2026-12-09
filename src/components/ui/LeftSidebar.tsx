@@ -31,7 +31,7 @@ export default function LeftSidebar() {
   const paywallAfterIdx = Math.min(2, modules.length - 1);
 
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
+    <aside className="fixed inset-y-16 left-3 z-40 flex w-60 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-2xl md:static md:h-full md:shadow-sm">
       {/* Header + Live Course Progress Bar (Spark to Wheels style) */}
       <div className="border-b border-[var(--border-card)] p-3.5">
         <div className="flex items-center justify-between">

@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { btsEngineModule } from '@/data/modules/btsEngine';
-import { usePoloStore } from '@/store/usePoloStore';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
 
@@ -132,7 +132,12 @@ export default function BtsEngineAssembly() {
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
+  const stepHoldMode = usePoloStore((s) => s.stepHoldMode);
+  const stepAdvanceTick = usePoloStore((s) => s.stepAdvanceTick);
+  const togglePlay = usePoloStore((s) => s.togglePlay);
   const theme = usePoloStore((s) => s.theme);
+  const lastStepBucketRef = useRef(0);
+  const lastAdvanceTickRef = useRef(0);
   const textures = useStudioTextures();
   const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
@@ -249,11 +254,29 @@ export default function BtsEngineAssembly() {
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    if (stepAdvanceTick !== lastAdvanceTickRef.current) {
+      lastAdvanceTickRef.current = stepAdvanceTick;
+      crankAngleRef.current += 0.12;
+      lastStepBucketRef.current = Math.floor(crankAngleRef.current / Math.PI);
+    }
     if (isPlaying) {
       crankAngleRef.current += dt * speed * 3.8;
+      if (stepHoldMode) {
+        const nextBucket = Math.floor(crankAngleRef.current / Math.PI);
+        if (nextBucket > lastStepBucketRef.current) {
+          crankAngleRef.current = nextBucket * Math.PI;
+          lastStepBucketRef.current = nextBucket;
+          togglePlay();
+        }
+      }
     }
 
     const crankAngle = crankAngleRef.current;
+    const deg720 =
+      (((crankAngle * 180) / Math.PI) % 720 + 720) % 720;
+    livePhaseRef.crankDeg = Math.round(deg720);
+    const firingOrder: (1 | 2 | 3 | 4)[] = [1, 3, 4, 2];
+    livePhaseRef.firingCyl = firingOrder[Math.floor(deg720 / 180) % 4];
     const camAngle = crankAngle * 0.5;
 
     if (crankGroupRef.current) {
@@ -339,10 +362,26 @@ export default function BtsEngineAssembly() {
 
       const domeMesh = combustionDomeRefs.current[i];
       if (domeMesh) {
-        const scaleY = 0.25 + (1 - combustionGlow) * 0.75;
-        domeMesh.scale.set(1, scaleY, 1);
         const mat = domeMesh.material as THREE.MeshBasicMaterial;
-        mat.opacity = combustionGlow * 0.72;
+        if (cyclePhase < Math.PI) {
+          // Power stroke (Amber)
+          mat.color.set('#f59e0b');
+          mat.opacity = 0.28 + combustionGlow * 0.55;
+        } else if (cyclePhase < Math.PI * 2) {
+          // Exhaust stroke (Terracotta Red)
+          mat.color.set('#ef4444');
+          mat.opacity = 0.32;
+        } else if (cyclePhase < Math.PI * 3) {
+          // Intake stroke (Sky Blue)
+          mat.color.set('#38bdf8');
+          mat.opacity = 0.34;
+        } else {
+          // Compression stroke (Cool Slate)
+          mat.color.set('#94a3b8');
+          mat.opacity = 0.24;
+        }
+        const strokeProgress = (cyclePhase % Math.PI) / Math.PI;
+        domeMesh.scale.set(1, 0.45 + strokeProgress * 0.55, 1);
       }
     }
 

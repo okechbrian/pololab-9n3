@@ -1,36 +1,133 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { Maximize2, X } from 'lucide-react';
 import type { ModuleId } from '@/types/polo';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 
 function CardShell({
   title,
   caption,
+  badge,
   children,
 }: {
   title: string;
   caption?: string;
+  badge?: string;
   children: React.ReactNode;
 }) {
+  const [expanded, setExpanded] = useState(false);
+
   return (
-    <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-display text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
-          {title}
-        </span>
+    <>
+      <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="font-display text-[11px] font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+            {title}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {badge && (
+              <span className="rounded bg-[var(--accent-primary-soft)] px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-[var(--accent-primary)]">
+                {badge}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              title="Expand schematic for classroom projector"
+              aria-label={`Expand ${title}`}
+              className="flex h-5 w-5 items-center justify-center rounded border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-muted)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+            >
+              <Maximize2 className="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+        <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5">
+          {children}
+        </div>
+        {caption && (
+          <p className="mt-2 text-[11px] leading-snug text-[var(--ink-muted)]">
+            {caption}
+          </p>
+        )}
       </div>
-      <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5">
-        {children}
-      </div>
-      {caption && (
-        <p className="mt-2 text-[11px] leading-snug text-[var(--ink-muted)]">
-          {caption}
-        </p>
+
+      {expanded && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={() => setExpanded(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--border-card)] pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="font-display text-sm font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+                  {title}
+                </span>
+                {badge && (
+                  <span className="rounded bg-[var(--accent-primary-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-primary)]">
+                    {badge}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpanded(false)}
+                aria-label="Close expanded schematic"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-5 [&>svg]:h-auto [&>svg]:max-h-[420px]">
+              {children}
+            </div>
+            {caption && (
+              <p className="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {caption}
+              </p>
+            )}
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
 export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
+  const isPlaying = usePoloStore((s) => s.isPlaying);
+  const selectPart = usePoloStore((s) => s.selectPart);
+  const focusSelectedPart = usePoloStore((s) => s.focusSelectedPart);
+  const [phase, setPhase] = useState({
+    crankDeg: 0,
+    firingCyl: 1,
+    cvtRatio: 1.42,
+  });
+
+  useEffect(() => {
+    const sync = () =>
+      setPhase({
+        crankDeg: livePhaseRef.crankDeg,
+        firingCyl: livePhaseRef.firingCyl,
+        cvtRatio: livePhaseRef.cvtRatio,
+      });
+    sync();
+    if (!isPlaying) return;
+    const id = window.setInterval(sync, 220);
+    return () => window.clearInterval(id);
+  }, [isPlaying, moduleId]);
+
+  const pickPart = (partId: string) => {
+    selectPart(partId);
+    focusSelectedPart();
+  };
+
+  const activeCol = Math.floor(phase.crankDeg / 180) % 4;
   if (moduleId === 'bts-engine') {
     return (
       <div className="space-y-3">
@@ -126,14 +223,17 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
           </svg>
         </CardShell>
 
-        <CardShell title="EACH IN ITS TURN (1 - 3 - 4 - 2)">
+        <CardShell
+          title="EACH IN ITS TURN (1 - 3 - 4 - 2)"
+          badge={`CYL ${phase.firingCyl} FIRING · ${phase.crankDeg}°`}
+        >
           <div className="space-y-1.5 text-[10px]">
             <div className="grid grid-cols-5 gap-1 font-semibold text-[var(--ink-muted)]">
               <span>CYL</span>
-              <span className="text-center">0°</span>
-              <span className="text-center">180°</span>
-              <span className="text-center">360°</span>
-              <span className="text-center">540°</span>
+              <span className={`text-center ${activeCol === 0 ? 'text-[var(--accent-primary)] font-bold' : ''}`}>0°</span>
+              <span className={`text-center ${activeCol === 1 ? 'text-[var(--accent-primary)] font-bold' : ''}`}>180°</span>
+              <span className={`text-center ${activeCol === 2 ? 'text-[var(--accent-primary)] font-bold' : ''}`}>360°</span>
+              <span className={`text-center ${activeCol === 3 ? 'text-[var(--accent-primary)] font-bold' : ''}`}>540°</span>
             </div>
             {[
               {
@@ -158,6 +258,7 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
                   {row.cyl}
                 </span>
                 {row.strokes.map((s, idx) => {
+                  const isLiveCol = idx === activeCol;
                   const style =
                     s === 'Power'
                       ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 font-bold'
@@ -169,7 +270,9 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
                   return (
                     <span
                       key={idx}
-                      className={`rounded border px-1 py-0.5 text-center text-[9px] ${style}`}
+                      className={`rounded border px-1 py-0.5 text-center text-[9px] transition ${style} ${
+                        isLiveCol ? 'ring-1 ring-[var(--accent-primary)] scale-[1.03]' : 'opacity-75'
+                      }`}
                     >
                       {s}
                     </span>
@@ -718,6 +821,37 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
             </text>
           </svg>
         </CardShell>
+        <CardShell
+          title="1NZ-FE UGANDA OIL & FUEL CARE"
+          caption="Clean 5W-30 oil protects the hidden OCV mesh screen; change in-tank fuel filters every 40,000 km against upcountry petrol sediment."
+        >
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('nz-vvti-phaser')}
+              className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-amber-700 dark:text-amber-300">OCV Filter</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Clean Sludge</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('nz-coils-injectors')}
+              className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-sky-700 dark:text-sky-300">Injectors</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">40k Filter</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('nz-intake-maf')}
+              className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">MAF Wire</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Red Dust</div>
+            </button>
+          </div>
+        </CardShell>
       </div>
     );
   }
@@ -727,6 +861,7 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
       <div className="space-y-3">
         <CardShell
           title="CVT CONICAL PULLEY RATIO SHIFT"
+          badge={`LIVE ${phase.cvtRatio.toFixed(2)}:1`}
           caption="Low speed: narrow belt on Primary -> wide on Secondary (2.48:1). Highway: Primary squeezes wide -> Secondary opens (0.39:1)."
         >
           <svg viewBox="0 0 280 92" className="w-full h-24">
@@ -943,6 +1078,36 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
             <text x="239" y="51" textAnchor="middle" fontSize="7" fill="#db2777">Pink SLLC</text>
           </svg>
         </CardShell>
+
+        <CardShell
+          title="P0A80 MODULE VOLTAGE DELTA (ΔV)"
+          badge="HEALTHY < 0.30V"
+          caption="When red dust overheats center modules, one weak block drops >0.30V under load and triggers P0A80. Click to inspect pack."
+        >
+          <button
+            type="button"
+            onClick={() => pickPart('hv-nimh-pack')}
+            className="flex h-16 w-full items-end justify-between gap-1 pt-2 cursor-pointer"
+          >
+            {[7.5, 7.5, 7.48, 7.45, 7.05, 7.12, 7.46, 7.49, 7.5, 7.52].map(
+              (v, i) => {
+                const weak = v < 7.25;
+                const hPct = Math.max(25, Math.round(((v - 6.8) / 0.8) * 100));
+                return (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-0.5">
+                    <div
+                      className={`w-full rounded-t ${weak ? 'bg-rose-500' : 'bg-emerald-500/80'}`}
+                      style={{ height: `${hPct * 0.45}px` }}
+                    />
+                    <span className="font-mono text-[8px] text-[var(--ink-muted)]">
+                      B{i + 1}
+                    </span>
+                  </div>
+                );
+              }
+            )}
+          </button>
+        </CardShell>
       </div>
     );
   }
@@ -996,6 +1161,39 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
             <text x="239" y="39" textAnchor="middle" fontSize="8" fontWeight="700" fill="#115e59">VNT Turbo</text>
             <text x="239" y="51" textAnchor="middle" fontSize="7" fill="#0f766e">Intercooler</text>
           </svg>
+        </CardShell>
+
+        <CardShell
+          title="1KD-FTV OIL PICKUP STRAINER RISK"
+          badge="100k WASHER CHECK"
+          caption="Leaking copper injector washers blow carbon into the oil pan, clogging the pickup strainer. Click any stage to inspect in 3D."
+        >
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('kd-common-rail')}
+              className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-amber-700 dark:text-amber-300">1. Washer</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Copper Seal</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('kd-iron-block')}
+              className="rounded-lg border border-rose-500/35 bg-rose-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-rose-700 dark:text-rose-300">2. Strainer</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Sump Screen</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('kd-vnt-turbo')}
+              className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-sky-700 dark:text-sky-300">3. VNT Oil</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Turbo Feed</div>
+            </button>
+          </div>
         </CardShell>
       </div>
     );

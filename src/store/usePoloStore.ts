@@ -9,6 +9,16 @@ import type {
   ThemeMode,
 } from '@/types/polo';
 
+/**
+ * Shared 60fps simulation telemetry ref updated inside R3F useFrame without
+ * triggering React re-renders. Read at 4Hz by RightLessonPanel & ModuleSchematics.
+ */
+export const livePhaseRef = {
+  crankDeg: 0,
+  firingCyl: 1 as 1 | 2 | 3 | 4,
+  cvtRatio: 1.42,
+};
+
 interface PoloState {
   activeVehicleId: string;
   activeModuleId: ModuleId;
@@ -21,6 +31,9 @@ interface PoloState {
   explodedView: boolean;
   showLabels: boolean;
   sidebarOpen: boolean;
+  mobileDrawerOpen: boolean;
+  stepHoldMode: boolean;
+  stepAdvanceTick: number;
   theme: ThemeMode;
   rightTab: RightPanelTab;
   pricingModalOpen: boolean;
@@ -43,6 +56,9 @@ interface PoloState {
   toggleExploded: () => void;
   toggleLabels: () => void;
   toggleSidebar: () => void;
+  setMobileDrawerOpen: (open: boolean) => void;
+  toggleStepHold: () => void;
+  triggerStepAdvance: () => void;
   toggleTheme: () => void;
   setRightTab: (tab: RightPanelTab) => void;
   openPricingModal: (tab?: PricingModalTab) => void;
@@ -65,6 +81,9 @@ export const usePoloStore = create<PoloState>((set) => ({
   explodedView: false,
   showLabels: true,
   sidebarOpen: true,
+  mobileDrawerOpen: false,
+  stepHoldMode: false,
+  stepAdvanceTick: 0,
   theme: 'light',
   rightTab: 'overview',
   pricingModalOpen: false,
@@ -126,6 +145,17 @@ export const usePoloStore = create<PoloState>((set) => ({
   toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
 
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+
+  setMobileDrawerOpen: (open) => set({ mobileDrawerOpen: open }),
+
+  toggleStepHold: () =>
+    set((state) => ({ stepHoldMode: !state.stepHoldMode })),
+
+  triggerStepAdvance: () =>
+    set((state) => ({
+      isPlaying: true,
+      stepAdvanceTick: state.stepAdvanceTick + 1,
+    })),
 
   toggleTheme: () =>
     set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),

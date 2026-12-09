@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { fielderSuperCvtiModule } from '@/data/modules/fielderSuperCvti';
-import { usePoloStore } from '@/store/usePoloStore';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
 
@@ -79,6 +79,9 @@ export default function FielderCvtAssembly() {
 
     // Smoothly oscillate CVT ratio between 0 (Low 2.48:1) and 1 (Overdrive 0.39:1)
     const ratioT = 0.5 + 0.5 * Math.sin(ratioTimeRef.current);
+    livePhaseRef.cvtRatio = Number(
+      THREE.MathUtils.lerp(2.48, 0.39, ratioT).toFixed(2)
+    );
     const r1 = THREE.MathUtils.lerp(0.28, 0.66, ratioT);
     const r2 = THREE.MathUtils.lerp(0.66, 0.28, ratioT);
 

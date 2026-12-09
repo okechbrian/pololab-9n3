@@ -14,14 +14,16 @@ import {
   ListOrdered,
   Pause,
   Play,
+  SkipForward,
   Sliders,
   Tag,
   Wrench,
+  X,
 } from 'lucide-react';
 import { getPartById, MODULES_BY_ID } from '@/data/modules';
 import { getVehicleById } from '@/data/vehicles';
 import { MODULE_STEPS } from '@/data/curriculum/steps';
-import { usePoloStore } from '@/store/usePoloStore';
+import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import type { SensorReadoutSpec } from '@/types/polo';
 import ModuleSchematics from './ModuleSchematics';
 
@@ -109,6 +111,8 @@ export default function RightLessonPanel() {
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
   const explodedView = usePoloStore((s) => s.explodedView);
   const showLabels = usePoloStore((s) => s.showLabels);
+  const stepHoldMode = usePoloStore((s) => s.stepHoldMode);
+  const mobileDrawerOpen = usePoloStore((s) => s.mobileDrawerOpen);
 
   const setActiveModule = usePoloStore((s) => s.setActiveModule);
   const selectPart = usePoloStore((s) => s.selectPart);
@@ -119,6 +123,23 @@ export default function RightLessonPanel() {
   const toggleCutaway = usePoloStore((s) => s.toggleCutaway);
   const toggleExploded = usePoloStore((s) => s.toggleExploded);
   const toggleLabels = usePoloStore((s) => s.toggleLabels);
+  const toggleStepHold = usePoloStore((s) => s.toggleStepHold);
+  const triggerStepAdvance = usePoloStore((s) => s.triggerStepAdvance);
+  const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
+
+  const [hudPhase, setHudPhase] = useState({ crankDeg: 0, firingCyl: 1, cvtRatio: 1.42 });
+  useEffect(() => {
+    const sync = () =>
+      setHudPhase({
+        crankDeg: livePhaseRef.crankDeg,
+        firingCyl: livePhaseRef.firingCyl,
+        cvtRatio: livePhaseRef.cvtRatio,
+      });
+    sync();
+    if (!isPlaying) return;
+    const id = window.setInterval(sync, 220);
+    return () => window.clearInterval(id);
+  }, [isPlaying, activeModuleId]);
 
   const vehicle = getVehicleById(activeVehicleId);
   const modules = vehicle.modules;
@@ -160,7 +181,29 @@ export default function RightLessonPanel() {
       : defaultReadouts;
 
   return (
-    <aside className="flex h-full w-[345px] xl:w-[390px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-sm">
+    <aside
+      className={`${
+        mobileDrawerOpen
+          ? 'fixed inset-x-3 bottom-3 top-16 z-40 flex'
+          : 'hidden lg:flex'
+      } h-auto lg:h-full lg:w-[345px] xl:w-[390px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] shadow-xl lg:shadow-sm`}
+    >
+      {/* Mobile Close Header */}
+      {mobileDrawerOpen && (
+        <div className="flex items-center justify-between border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-3.5 py-2 lg:hidden">
+          <span className="font-display text-xs font-bold text-[var(--ink-primary)]">
+            {activeModule.shortTitle} — Guide &amp; Controls
+          </span>
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(false)}
+            aria-label="Close lesson drawer"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {/* 4-Tab Header (Spark to Wheels Overview / Steps / Controls + Uganda Diagnostics) */}
       <div className="grid grid-cols-4 gap-0.5 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
         {[
@@ -489,6 +532,60 @@ export default function RightLessonPanel() {
               </button>
             </div>
 
+            {/* Classroom Step-Hold & Live Phase HUD (Spark to Wheels style) */}
+            <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--ink-primary)]">
+                  Classroom Step-Hold
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={toggleStepHold}
+                    className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition cursor-pointer ${
+                      stepHoldMode
+                        ? 'bg-[var(--accent-primary)] text-white'
+                        : 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    {stepHoldMode ? 'HOLD ON' : 'HOLD OFF'}
+                  </button>
+                  {stepHoldMode && (
+                    <button
+                      type="button"
+                      onClick={triggerStepAdvance}
+                      className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-control)] px-2 py-0.5 font-mono text-[10px] font-bold text-white cursor-pointer"
+                    >
+                      Next <SkipForward className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[10px]">
+                <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-1.5">
+                  <div className="text-[9px] text-[var(--ink-muted)]">
+                    {activeModuleId === 'fielder-super-cvti'
+                      ? 'CVT Pulley Ratio'
+                      : 'Crank Cycle (720°)'}
+                  </div>
+                  <div className="tabular-nums font-bold text-[var(--ink-primary)]">
+                    {activeModuleId === 'fielder-super-cvti'
+                      ? `${hudPhase.cvtRatio.toFixed(2)} : 1`
+                      : `${hudPhase.crankDeg}° · Turn ${hudPhase.crankDeg < 360 ? '1' : '2'}/2`}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-1.5">
+                  <div className="text-[9px] text-[var(--ink-muted)]">
+                    Active Firing
+                  </div>
+                  <div className="tabular-nums font-bold text-[var(--accent-primary)]">
+                    Cylinder #{hudPhase.firingCyl} (1-3-4-2)
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Telemetry Readout */}
             <LiveTelemetryCard
               readouts={activeReadouts}
               isPlaying={isPlaying}
