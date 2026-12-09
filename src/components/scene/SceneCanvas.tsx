@@ -15,6 +15,9 @@ import CoolingChargingAssembly from './modules/CoolingChargingAssembly';
 import Fielder1nzEngineAssembly from './modules/Fielder1nzEngineAssembly';
 import FielderCvtAssembly from './modules/FielderCvtAssembly';
 import FielderEpsSuspensionAssembly from './modules/FielderEpsSuspensionAssembly';
+import AquaEcvtAssembly from './modules/AquaEcvtAssembly';
+import AquaHvBatteryAssembly from './modules/AquaHvBatteryAssembly';
+import AquaAtkinsonEngineAssembly from './modules/AquaAtkinsonEngineAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -58,6 +61,9 @@ export default function SceneCanvas({
       {activeModuleId === 'fielder-1nz-engine' && <Fielder1nzEngineAssembly />}
       {activeModuleId === 'fielder-super-cvti' && <FielderCvtAssembly />}
       {activeModuleId === 'fielder-rhd-eps' && <FielderEpsSuspensionAssembly />}
+      {activeModuleId === 'aqua-ecvt-powersplit' && <AquaEcvtAssembly />}
+      {activeModuleId === 'aqua-hv-battery-inverter' && <AquaHvBatteryAssembly />}
+      {activeModuleId === 'aqua-1nz-fxe-atkinson' && <AquaAtkinsonEngineAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
     </Canvas>

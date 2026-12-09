@@ -273,4 +273,106 @@ export const MODULE_STEPS: Record<ModuleId, LessonStep[]> = {
       highlightPartId: 'eps-stabilizer',
     },
   ],
+  'aqua-ecvt-powersplit': [
+    {
+      step: 1,
+      title: 'Silent EV launch',
+      subtitle: 'MG2 Traction Only',
+      description:
+        'From 0–40 km/h and in Reverse, MG2 drives the front wheels silently using 144V->500V electric power while the petrol engine stays completely off.',
+      highlightPartId: 'ecvt-mg2-traction',
+    },
+    {
+      step: 2,
+      title: 'Seamless engine start',
+      subtitle: 'MG1 Spins Sun Gear',
+      description:
+        'Under brisk acceleration, MG1 spins the central Sun gear to crank the 1NZ-FXE petrol engine up to 1,000 rpm instantaneously with zero 12V starter.',
+      highlightPartId: 'ecvt-mg1-generator',
+    },
+    {
+      step: 3,
+      title: 'Planetary power split',
+      subtitle: 'Zero Belts / Clutches',
+      description:
+        'Engine torque enters the Planet Carrier and splits cleanly: ~72% goes mechanically to the Ring gear/wheels while ~28% spins MG1 to power MG2 electrically.',
+      highlightPartId: 'ecvt-planetary-psd',
+    },
+    {
+      step: 4,
+      title: 'Regenerative braking',
+      subtitle: '3-Phase HV Recovery',
+      description:
+        'Lifting off the pedal turns MG2 into a generator, sending 3-phase power back through the orange HV cables to recharge the rear NiMH battery.',
+      highlightPartId: 'ecvt-hv-cables',
+    },
+  ],
+  'aqua-hv-battery-inverter': [
+    {
+      step: 1,
+      title: 'Cabin-air dust filtration',
+      subtitle: 'Rear-Seat Mesh Screen',
+      description:
+        'Cool cabin air is drawn through the rear-seat intake screen—cleaning Kampala red dust every 10,000 km keeps pack temps safely below 42°C.',
+      highlightPartId: 'hv-cooling-blower',
+    },
+    {
+      step: 2,
+      title: '20-module NiMH storage',
+      subtitle: '144V Series Pack',
+      description:
+        'Twenty 7.2V NiMH modules store regenerative energy; keeping all module block voltages within 0.30V prevents P0A80 hybrid warnings.',
+      highlightPartId: 'hv-nimh-pack',
+    },
+    {
+      step: 3,
+      title: 'High-voltage isolation',
+      subtitle: 'Orange Service Plug',
+      description:
+        'Pulling the orange disconnect splits the 144V pack in half and opens the 12V interlock—always slide the lever DOWN to click on reassembly.',
+      highlightPartId: 'hv-service-plug',
+    },
+    {
+      step: 4,
+      title: 'Inverter boost & cooling',
+      subtitle: 'Separate Pink Loop',
+      description:
+        'The front inverter boosts 144V DC to 500V AC and stays cool via its own dedicated electric pump—check for visible ripple in the pink tank.',
+      highlightPartId: 'hv-inverter-cooler',
+    },
+  ],
+  'aqua-1nz-fxe-atkinson': [
+    {
+      step: 1,
+      title: 'Atkinson expansion gain',
+      subtitle: '13.4:1 Efficiency',
+      description:
+        'Late intake valve closing yields a longer power expansion stroke than compression stroke, delivering 25+ km/L while MG2 fills low-RPM torque.',
+      highlightPartId: 'fxe-atkinson-core',
+    },
+    {
+      step: 2,
+      title: 'Beltless electric cooling',
+      subtitle: 'Electric Water Pump',
+      description:
+        'Zero serpentine belts—a variable-speed electric water pump circulates coolant even when the engine shuts off at Kampala traffic lights.',
+      highlightPartId: 'fxe-electric-wp',
+    },
+    {
+      step: 3,
+      title: 'Cooled EGR recirculation',
+      subtitle: 'Clean @ 100k km',
+      description:
+        'Exhaust passes through a stainless cooler back into the intake to cut pumping losses; clean soot buildup regularly to prevent P0401 knock.',
+      highlightPartId: 'fxe-cooled-egr',
+    },
+    {
+      step: 4,
+      title: 'Engine-off electric A/C',
+      subtitle: 'ND-11 POE Oil Only',
+      description:
+        'A 144V electric scroll compressor keeps the cabin and rear HV battery cool in jams—never allow standard conductive PAG oil in a hybrid A/C.',
+      highlightPartId: 'fxe-electric-ac',
+    },
+  ],
 };

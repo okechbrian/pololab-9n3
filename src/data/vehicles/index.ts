@@ -1,5 +1,5 @@
 import type { VehicleProfile } from '@/types/polo';
-import { FIELDER_MODULES, POLO_MODULES } from '@/data/modules';
+import { AQUA_MODULES, FIELDER_MODULES, POLO_MODULES } from '@/data/modules';
 
 export const VEHICLES: VehicleProfile[] = [
   {
@@ -50,17 +50,17 @@ export const VEHICLES: VehicleProfile[] = [
     code: '1.5L 1NZ-FXE / e-CVT',
     drivetrain: 'FWD • Planetary Power-Split Hybrid',
     orientation: 'RHD',
-    status: 'upcoming',
+    status: 'live',
     tier: 'Tier 2 • Hybrid Boom (<8 yr URA)',
     ugandaNotes:
-      'Fastest-growing Kampala rideshare & commuter car driven by fuel prices and Uganda’s 0% environmental levy on vehicles under 8 years old.',
+      'Fastest-growing Kampala rideshare & commuter car driven by fuel prices and Uganda’s 0% environmental levy under 8 years. Live 3D e-CVT Power-Split, 144V HV pack & dust blower, and beltless 1NZ-FXE.',
     keyFailures: [
       'HV battery overheating & P0A80 from red dust clogging rear-seat cooling fan filter',
       'Inverter coolant pump failure in stop-start equatorial traffic',
       'ABS brake actuator / accumulator buzz and warning lights',
     ],
     singlePassUgx: 20000,
-    modules: [],
+    modules: AQUA_MODULES,
   },
   {
     id: 'toyota-prado-1kd',

@@ -886,6 +886,92 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
     );
   }
 
+  if (moduleId === 'aqua-ecvt-powersplit') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="PLANETARY POWER-SPLIT (ZERO BELTS)"
+          caption="Petrol engine drives the Planet Carrier; ~72% torque goes straight to Ring/Wheels while ~28% spins MG1 (Sun) to power MG2 electrically."
+        >
+          <svg viewBox="0 0 280 90" className="w-full h-24">
+            <rect x="8" y="24" width="62" height="42" rx="7" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="39" y="42" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#92400e">MG1 Gen</text>
+            <text x="39" y="54" textAnchor="middle" fontSize="7" fill="#b45309">Sun Gear</text>
+
+            <line x1="70" y1="45" x2="96" y2="45" stroke="#f59e0b" strokeWidth="2.2" />
+
+            <circle cx="140" cy="45" r="30" fill="#ccfbf1" stroke="#0f766e" strokeWidth="2" />
+            <text x="140" y="41" textAnchor="middle" fontSize="8" fontWeight="700" fill="#115e59">PSD Gears</text>
+            <text x="140" y="53" textAnchor="middle" fontSize="7" fill="#0f766e">1NZ-FXE In</text>
+
+            <line x1="170" y1="45" x2="200" y2="45" stroke="#0284c7" strokeWidth="2.2" />
+
+            <rect x="200" y="24" width="72" height="42" rx="7" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
+            <text x="236" y="42" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0c4a6e">MG2 Drive</text>
+            <text x="236" y="54" textAnchor="middle" fontSize="7" fill="#0284c7">Ring → Axles</text>
+
+            <path d="M 39 24 Q 140 2 236 24" fill="none" stroke="#ea580c" strokeWidth="2" strokeDasharray="4 2" />
+            <text x="140" y="10" textAnchor="middle" fontSize="7" fontWeight="700" fill="#ea580c">500V AC Inverter Path</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'aqua-hv-battery-inverter') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="HV BATTERY RED-DUST COOLING PATH"
+          caption="Clean the rear-seat mesh intake filter every 10,000 km in Uganda—blocked cabin air causes >50°C heat and premature P0A80 pack failure."
+        >
+          <svg viewBox="0 0 280 86" className="w-full h-22">
+            <rect x="8" y="20" width="60" height="44" rx="6" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
+            <text x="38" y="39" textAnchor="middle" fontSize="8" fontWeight="700" fill="#92400e">Dust Filter</text>
+            <text x="38" y="51" textAnchor="middle" fontSize="7" fill="#b45309">10k Clean</text>
+
+            <line x1="68" y1="42" x2="94" y2="42" stroke="#0ea5e9" strokeWidth="2.2" strokeDasharray="3 2" />
+
+            <rect x="94" y="16" width="84" height="52" rx="7" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.5" />
+            <text x="136" y="38" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#115e59">20× NiMH Pack</text>
+            <text x="136" y="51" textAnchor="middle" fontSize="7" fill="#0f766e">144V · ΔV &lt; 0.3V</text>
+
+            <line x1="178" y1="42" x2="206" y2="42" stroke="#ea580c" strokeWidth="2.5" />
+
+            <rect x="206" y="20" width="66" height="44" rx="6" fill="#fce7f3" stroke="#db2777" strokeWidth="1.5" />
+            <text x="239" y="39" textAnchor="middle" fontSize="8" fontWeight="700" fill="#831843">Inverter</text>
+            <text x="239" y="51" textAnchor="middle" fontSize="7" fill="#db2777">Pink SLLC</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'aqua-1nz-fxe-atkinson') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="BELTLESS HYBRID ENGINE ARCHITECTURE"
+          caption="Zero serpentine belt: electric water pump, electric HV A/C (ND-11 POE oil only!), and cooled EGR cut parasitic drag for 25+ km/L."
+        >
+          <svg viewBox="0 0 280 84" className="w-full h-22">
+            <rect x="10" y="18" width="76" height="46" rx="7" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.4" />
+            <text x="48" y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#0c4a6e">Electric WP</text>
+            <text x="48" y="50" textAnchor="middle" fontSize="7" fill="#0284c7">150k Prev.</text>
+
+            <rect x="102" y="18" width="76" height="46" rx="7" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.4" />
+            <text x="140" y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#115e59">Cooled EGR</text>
+            <text x="140" y="50" textAnchor="middle" fontSize="7" fill="#0f766e">100k Clean</text>
+
+            <rect x="194" y="18" width="76" height="46" rx="7" fill="#ffedd5" stroke="#ea580c" strokeWidth="1.4" />
+            <text x="232" y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#9a3412">144V A/C</text>
+            <text x="232" y="50" textAnchor="middle" fontSize="7" fill="#ea580c">ND-11 POE</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <CardShell

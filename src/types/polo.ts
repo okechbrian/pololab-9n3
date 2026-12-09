@@ -6,7 +6,10 @@ export type ModuleId =
   | 'cooling-charging'
   | 'fielder-1nz-engine'
   | 'fielder-super-cvti'
-  | 'fielder-rhd-eps';
+  | 'fielder-rhd-eps'
+  | 'aqua-ecvt-powersplit'
+  | 'aqua-hv-battery-inverter'
+  | 'aqua-1nz-fxe-atkinson';
 
 export type Vec3 = [number, number, number];
 

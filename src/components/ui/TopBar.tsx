@@ -86,7 +86,7 @@ export default function TopBar() {
                   Uganda RHD Vehicle Catalog
                 </span>
                 <span className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
-                  2 Live · 4 Roadmap
+                  3 Live · 3 Roadmap
                 </span>
               </div>
 

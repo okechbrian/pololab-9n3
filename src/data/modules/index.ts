@@ -7,6 +7,9 @@ import { coolingChargingModule } from './coolingCharging';
 import { fielder1nzEngineModule } from './fielder1nzEngine';
 import { fielderSuperCvtiModule } from './fielderSuperCvti';
 import { fielderRhdEpsModule } from './fielderRhdEps';
+import { aquaEcvtPowerSplitModule } from './aquaEcvtPowerSplit';
+import { aquaHvBatteryInverterModule } from './aquaHvBatteryInverter';
+import { aquaAtkinsonEngineModule } from './aquaAtkinsonEngine';
 
 export const POLO_MODULES: PoloModule[] = [
   btsEngineModule,
@@ -22,6 +25,12 @@ export const FIELDER_MODULES: PoloModule[] = [
   fielderRhdEpsModule,
 ];
 
+export const AQUA_MODULES: PoloModule[] = [
+  aquaEcvtPowerSplitModule,
+  aquaHvBatteryInverterModule,
+  aquaAtkinsonEngineModule,
+];
+
 export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'bts-engine': btsEngineModule,
   'gearbox-09g': gearbox09gModule,
@@ -31,6 +40,9 @@ export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'fielder-1nz-engine': fielder1nzEngineModule,
   'fielder-super-cvti': fielderSuperCvtiModule,
   'fielder-rhd-eps': fielderRhdEpsModule,
+  'aqua-ecvt-powersplit': aquaEcvtPowerSplitModule,
+  'aqua-hv-battery-inverter': aquaHvBatteryInverterModule,
+  'aqua-1nz-fxe-atkinson': aquaAtkinsonEngineModule,
 };
 
 export function getPartById(

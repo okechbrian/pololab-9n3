@@ -89,6 +89,11 @@ export default function ExplorerWorkspace() {
                   : 'RHD • 6Q2'}
               </div>
             )}
+            {activeModule.id.startsWith('aqua-') && (
+              <div className="rounded-full border border-orange-500/50 bg-orange-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-orange-700 dark:text-orange-300 shadow-xs">
+                HV • 144V HYBRID
+              </div>
+            )}
           </div>
 
           {/* Top-Right Circular Icon Controls (Spark to Wheels style) */}
