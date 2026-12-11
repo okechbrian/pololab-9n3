@@ -2,8 +2,10 @@ import type { VehicleProfile } from '@/types/polo';
 import {
   AQUA_MODULES,
   FIELDER_MODULES,
+  MAZDA_MODULES,
   POLO_MODULES,
   PRADO_MODULES,
+  SUBARU_MODULES,
 } from '@/data/modules';
 
 export const VEHICLES: VehicleProfile[] = [
@@ -95,17 +97,17 @@ export const VEHICLES: VehicleProfile[] = [
     code: '2.0L EJ20 / FB20 Boxer',
     drivetrain: 'Symmetrical AWD • Lineartronic CVT',
     orientation: 'RHD',
-    status: 'upcoming',
+    status: 'live',
     tier: 'Tier 3 • Enthusiast AWD',
     ugandaNotes:
-      'Uganda’s passionate "Subaru Nation" upcountry favorite—flat-four boxer layout and Symmetrical AWD demand specialized cooling & drivetrain training.',
+      'Uganda’s passionate "Subaru Nation" upcountry favorite—live 3D Flat-Four Boxer engine, Symmetrical AWD + Lineartronic CVT, and RHD compliance bush chassis.',
     keyFailures: [
       'Cooling neglect & dust-clogged radiators stressing EJ20 head gaskets',
       'Lineartronic CVT solenoid & fluid heat degradation',
       'Front control arm rear bushings & AWD wheel bearing wear',
     ],
     singlePassUgx: 20000,
-    modules: [],
+    modules: SUBARU_MODULES,
   },
   {
     id: 'mazda-cx5-skyactiv',
@@ -115,17 +117,17 @@ export const VEHICLES: VehicleProfile[] = [
     code: 'SKYACTIV-G / SKYACTIV-D',
     drivetrain: 'FWD / AWD • 6-Speed SkyActiv-Drive',
     orientation: 'RHD',
-    status: 'upcoming',
+    status: 'live',
     tier: 'Tier 4 • Modern Crossovers',
     ugandaNotes:
-      'Rapidly growing urban crossover in Kampala—critical for buyers and mechanics to separate Petrol (G) from sulfur-sensitive Diesel (D) maintenance.',
+      'Rapidly growing urban crossover in Kampala—live 3D SKYACTIV-G 14:1 vs SKYACTIV-D diesel sulfur guide, 6-speed lock-up auto, and Q-85 i-ELOOP chassis.',
     keyFailures: [
       'SKYACTIV-D intake carbon & DPF regeneration warnings in short city trips',
       'High-compression SKYACTIV-G knock sensitivity to low-octane fuel',
       'i-ELOOP / start-stop battery voltage faults',
     ],
     singlePassUgx: 20000,
-    modules: [],
+    modules: MAZDA_MODULES,
   },
 ];
 

@@ -13,6 +13,12 @@ import { aquaAtkinsonEngineModule } from './aquaAtkinsonEngine';
 import { prado1kdDieselModule } from './prado1kdDiesel';
 import { prado4wdTransferModule } from './prado4wdTransfer';
 import { pradoDoubleWishboneModule } from './pradoDoubleWishbone';
+import { subaruBoxerEngineModule } from './subaruBoxerEngine';
+import { subaruSymmetricalAwdModule } from './subaruSymmetricalAwd';
+import { subaruRhdChassisModule } from './subaruRhdChassis';
+import { mazdaSkyactivEngineModule } from './mazdaSkyactivEngine';
+import { mazdaSkyactivDriveModule } from './mazdaSkyactivDrive';
+import { mazdaRhdChassisModule } from './mazdaRhdChassis';
 
 export const POLO_MODULES: PoloModule[] = [
   btsEngineModule,
@@ -40,6 +46,18 @@ export const PRADO_MODULES: PoloModule[] = [
   pradoDoubleWishboneModule,
 ];
 
+export const SUBARU_MODULES: PoloModule[] = [
+  subaruBoxerEngineModule,
+  subaruSymmetricalAwdModule,
+  subaruRhdChassisModule,
+];
+
+export const MAZDA_MODULES: PoloModule[] = [
+  mazdaSkyactivEngineModule,
+  mazdaSkyactivDriveModule,
+  mazdaRhdChassisModule,
+];
+
 export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'bts-engine': btsEngineModule,
   'gearbox-09g': gearbox09gModule,
@@ -55,6 +73,12 @@ export const MODULES_BY_ID: Record<ModuleId, PoloModule> = {
   'prado-1kd-diesel': prado1kdDieselModule,
   'prado-4wd-transfer': prado4wdTransferModule,
   'prado-double-wishbone': pradoDoubleWishboneModule,
+  'subaru-boxer-engine': subaruBoxerEngineModule,
+  'subaru-symmetrical-awd': subaruSymmetricalAwdModule,
+  'subaru-rhd-chassis': subaruRhdChassisModule,
+  'mazda-skyactiv-engine': mazdaSkyactivEngineModule,
+  'mazda-skyactiv-drive': mazdaSkyactivDriveModule,
+  'mazda-rhd-chassis': mazdaRhdChassisModule,
 };
 
 export function getPartById(

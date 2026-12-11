@@ -12,7 +12,13 @@ export type ModuleId =
   | 'aqua-1nz-fxe-atkinson'
   | 'prado-1kd-diesel'
   | 'prado-4wd-transfer'
-  | 'prado-double-wishbone';
+  | 'prado-double-wishbone'
+  | 'subaru-boxer-engine'
+  | 'subaru-symmetrical-awd'
+  | 'subaru-rhd-chassis'
+  | 'mazda-skyactiv-engine'
+  | 'mazda-skyactiv-drive'
+  | 'mazda-rhd-chassis';
 
 export type Vec3 = [number, number, number];
 

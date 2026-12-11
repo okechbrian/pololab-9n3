@@ -21,6 +21,12 @@ import AquaAtkinsonEngineAssembly from './modules/AquaAtkinsonEngineAssembly';
 import Prado1kdDieselAssembly from './modules/Prado1kdDieselAssembly';
 import PradoTransferCaseAssembly from './modules/PradoTransferCaseAssembly';
 import PradoDoubleWishboneAssembly from './modules/PradoDoubleWishboneAssembly';
+import SubaruBoxerAssembly from './modules/SubaruBoxerAssembly';
+import SubaruAwdAssembly from './modules/SubaruAwdAssembly';
+import SubaruChassisAssembly from './modules/SubaruChassisAssembly';
+import MazdaSkyactivAssembly from './modules/MazdaSkyactivAssembly';
+import MazdaDriveAssembly from './modules/MazdaDriveAssembly';
+import MazdaChassisAssembly from './modules/MazdaChassisAssembly';
 
 interface SceneCanvasProps {
   pinElsRef: MutableRefObject<Record<string, HTMLButtonElement | null>>;
@@ -70,6 +76,12 @@ export default function SceneCanvas({
       {activeModuleId === 'prado-1kd-diesel' && <Prado1kdDieselAssembly />}
       {activeModuleId === 'prado-4wd-transfer' && <PradoTransferCaseAssembly />}
       {activeModuleId === 'prado-double-wishbone' && <PradoDoubleWishboneAssembly />}
+      {activeModuleId === 'subaru-boxer-engine' && <SubaruBoxerAssembly />}
+      {activeModuleId === 'subaru-symmetrical-awd' && <SubaruAwdAssembly />}
+      {activeModuleId === 'subaru-rhd-chassis' && <SubaruChassisAssembly />}
+      {activeModuleId === 'mazda-skyactiv-engine' && <MazdaSkyactivAssembly />}
+      {activeModuleId === 'mazda-skyactiv-drive' && <MazdaDriveAssembly />}
+      {activeModuleId === 'mazda-rhd-chassis' && <MazdaChassisAssembly />}
 
       <PinProjector pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
     </Canvas>

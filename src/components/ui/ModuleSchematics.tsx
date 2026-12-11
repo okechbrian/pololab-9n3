@@ -1256,6 +1256,192 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
     );
   }
 
+  if (moduleId === 'subaru-boxer-engine') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="180° OPPOSED BOXER LAYOUT"
+          badge={`CYL ${phase.firingCyl} FIRING`}
+          caption="Opposed left & right pistons punch outward together for zero primary vibration; horizontal side heads require clean Subaru Blue coolant."
+        >
+          <svg viewBox="0 0 280 86" className="w-full h-22">
+            <rect x="12" y="16" width="52" height="52" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="38" y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#92400e">Left Head</text>
+            <text x="38" y="50" textAnchor="middle" fontSize="7" fill="#b45309">Cyl 2 &amp; 4</text>
+
+            <line x1="64" y1="42" x2="112" y2="42" stroke="#0284c7" strokeWidth="3" />
+            <circle cx="140" cy="42" r="22" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+            <text x="140" y="45" textAnchor="middle" fontSize="8" fontWeight="700" fill="#0c4a6e">Crank</text>
+            <line x1="168" y1="42" x2="216" y2="42" stroke="#0284c7" strokeWidth="3" />
+
+            <rect x="216" y="16" width="52" height="52" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="242" y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#92400e">Right Head</text>
+            <text x="242" y="50" textAnchor="middle" fontSize="7" fill="#b45309">Cyl 1 &amp; 3</text>
+          </svg>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'subaru-symmetrical-awd') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="SYMMETRICAL INLINE AWD LINE"
+          badge="MATCH ALL 4 TIRES"
+          caption="Boxer engine, Lineartronic chain CVT, and rear propshaft sit on one straight axis with equal-length front axles for wet-road stability."
+        >
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('sub-front-equal-axles')}
+              className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-sky-700 dark:text-sky-300">Front Diff</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">75W-90 Oil</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('sub-lineartronic-chain')}
+              className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">Chain CVT</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Green CVTF-II</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('sub-center-transfer')}
+              className="rounded-lg border border-rose-500/35 bg-rose-500/10 p-2 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-rose-700 dark:text-rose-300">ATS Clutch</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">60:40 → 50:50</div>
+            </button>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'subaru-rhd-chassis') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="SUBARU UGANDA TOP WEAR POINTS"
+          caption="Pressing in genuine vertical rear LCA bushes cures 80 km/h braking shake; bolt-in 5×100 hubs simplify AWD bearing service."
+        >
+          <div className="grid grid-cols-2 gap-2 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('sub-lca-bush')}
+              className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-amber-700 dark:text-amber-300">Vertical LCA Bush</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Braking Shimmy</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('sub-awd-hubs')}
+              className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-2.5 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-sky-700 dark:text-sky-300">5×100 Bolt-In Hub</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Highway Hum</div>
+            </button>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'mazda-skyactiv-engine') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="UGANDA BUYER GUIDE: SKYACTIV-G vs D"
+          badge="PETROL G SAFER"
+          caption="SKYACTIV-G petrol avoids DPF soot clogs and diesel oil dilution in Kampala stop-start traffic. Click any block to inspect in 3D."
+        >
+          <div className="grid grid-cols-2 gap-2 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('maz-sky-core')}
+              className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2.5 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">SKYACTIV-G (Petrol)</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">14:1 · 4-2-1 · No DPF</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('maz-421-header')}
+              className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 transition hover:border-[var(--accent-primary)] cursor-pointer"
+            >
+              <div className="font-mono font-bold text-amber-700 dark:text-amber-300">SKYACTIV-D (Diesel)</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">DPF Regen + Sulfur</div>
+            </button>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'mazda-skyactiv-drive') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="89% FULL-RANGE LOCK-UP 6AT"
+          badge="BLUE ATF FZ"
+          caption="Zero CVT belt shudder—locks mechanically from 10 km/h using Mazda Blue ATF FZ (check at 50°C under airbox)."
+        >
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <button
+              type="button"
+              onClick={() => pickPart('maz-lockup-tc')}
+              className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-2 cursor-pointer"
+            >
+              <div className="font-mono font-bold text-sky-700 dark:text-sky-300">89% Lock</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Direct Feel</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('maz-planetary-6at')}
+              className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2 cursor-pointer"
+            >
+              <div className="font-mono font-bold text-amber-700 dark:text-amber-300">6-Speed</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Planetary</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => pickPart('maz-mechatronic-tcm')}
+              className="rounded-lg border border-indigo-500/35 bg-indigo-500/10 p-2 cursor-pointer"
+            >
+              <div className="font-mono font-bold text-indigo-700 dark:text-indigo-300">ATF FZ</div>
+              <div className="mt-0.5 text-[9px] text-[var(--ink-muted)]">Blue 60k</div>
+            </button>
+          </div>
+        </CardShell>
+      </div>
+    );
+  }
+
+  if (moduleId === 'mazda-rhd-chassis') {
+    return (
+      <div className="space-y-3">
+        <CardShell
+          title="MAZDA Q-85 EFB / i-STOP ALERT"
+          badge="NO STD BATTERY"
+          caption="Fitting a standard lead-acid battery instead of Q-85 EFB triggers flashing amber i-STOP lights and rapid battery failure."
+        >
+          <button
+            type="button"
+            onClick={() => pickPart('maz-ieloop-battery')}
+            className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-center text-xs font-mono font-bold text-amber-700 dark:text-amber-300 cursor-pointer"
+          >
+            Inspect Q-85 EFB Battery &amp; BMS Reset in 3D →
+          </button>
+        </CardShell>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <CardShell

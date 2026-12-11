@@ -477,4 +477,208 @@ export const MODULE_STEPS: Record<ModuleId, LessonStep[]> = {
       highlightPartId: 'dw-rhd-rack',
     },
   ],
+  'subaru-boxer-engine': [
+    {
+      step: 1,
+      title: 'Opposed boxer punch',
+      subtitle: '1-3-2-4 Balance',
+      description:
+        'Left and right pistons move outward and inward together in 180° opposition, cancelling vibration and dropping the engine’s center of gravity.',
+      highlightPartId: 'sub-boxer-block',
+    },
+    {
+      step: 2,
+      title: 'Horizontal head gasket seam',
+      subtitle: 'Blue Coolant Care',
+      description:
+        'Because coolant pools directly against vertical side head gaskets, flush Subaru Super Coolant regularly and never run tap water.',
+      highlightPartId: 'sub-head-gaskets',
+    },
+    {
+      step: 3,
+      title: 'Wide dual-bank timing',
+      subtitle: 'EJ Belt vs FB Chain',
+      description:
+        'Replace EJ20 timing belts and idlers strictly every 100,000 km; newer FB20 models upgrade to twin maintenance-free steel chains.',
+      highlightPartId: 'sub-timing-front',
+    },
+    {
+      step: 4,
+      title: 'Top-mount oil service',
+      subtitle: 'Genuine Blue Filter',
+      description:
+        'FB20’s upright top filter makes oil changes clean—always fit genuine 23-psi bypass Subaru filters and check oil every 1,000 km.',
+      highlightPartId: 'sub-intake-crossover',
+    },
+  ],
+  'subaru-symmetrical-awd': [
+    {
+      step: 1,
+      title: 'Lineartronic pull-chain',
+      subtitle: 'Green CVTF-II',
+      description:
+        'A heavy-duty LuK steel chain pulls around conical pulleys; flashing AT OIL TEMP (P2764) is often a serviceable top valve-body solenoid.',
+      highlightPartId: 'sub-lineartronic-chain',
+    },
+    {
+      step: 2,
+      title: 'Equal-length front axles',
+      subtitle: 'Separate 75W-90 Diff',
+      description:
+        'Matched left and right front shafts eliminate torque steer on wet upcountry highways—never confuse the 75W-90 diff plug with the CVT plug.',
+      highlightPartId: 'sub-front-equal-axles',
+    },
+    {
+      step: 3,
+      title: 'Active AWD torque split',
+      subtitle: 'Match All 4 Tires',
+      description:
+        'The center clutch splits torque 60:40 and locks up to 50:50 on mud—keep all 4 tire sizes identical so the center clutch never binds.',
+      highlightPartId: 'sub-center-transfer',
+    },
+    {
+      step: 4,
+      title: 'Straight rear propshaft',
+      subtitle: '50k Rear Diff Oil',
+      description:
+        'Inline centerline power flows straight back to the rear differential for rock-steady rain and murram grip.',
+      highlightPartId: 'sub-rear-propshaft',
+    },
+  ],
+  'subaru-rhd-chassis': [
+    {
+      step: 1,
+      title: 'Quick-ratio RHD rack',
+      subtitle: 'Right-Hand Drive',
+      description:
+        'Delivers crisp steering feedback through quick 2.8-turn gearing—follow suspension repairs with a 4-wheel AWD alignment.',
+      highlightPartId: 'sub-rhd-rack',
+    },
+    {
+      step: 2,
+      title: 'Vertical compliance bush',
+      subtitle: 'UG #1 Subaru Wear',
+      description:
+        'Kampala potholes tear the large hockey-puck lower arm rear bushes, causing braking steering-wheel shake and speed-hump clunks.',
+      highlightPartId: 'sub-lca-bush',
+    },
+    {
+      step: 3,
+      title: 'Bolt-in AWD wheel hubs',
+      subtitle: '220mm Clearance',
+      description:
+        'High-travel struts soak up dirt roads while bolt-on 5×100 hub assemblies simplify wheel bearing replacement when humming appears.',
+      highlightPartId: 'sub-awd-hubs',
+    },
+    {
+      step: 4,
+      title: 'Matched AWD tire wear',
+      subtitle: 'Rotate Every 10k',
+      description:
+        'Rotating all 4 tires evenly every 10,000 km keeps tread depth matched and protects the Symmetrical AWD transfer clutch.',
+      highlightPartId: 'sub-awd-hubs',
+    },
+  ],
+  'mazda-skyactiv-engine': [
+    {
+      step: 1,
+      title: '14:1 cavity pistons',
+      subtitle: 'SKYACTIV-G vs D',
+      description:
+        'Domed cavity pistons squeeze maximum power from regular petrol on SKYACTIV-G; SKYACTIV-D diesels require vigilant sulfur and oil-dilution checks.',
+      highlightPartId: 'maz-sky-core',
+    },
+    {
+      step: 2,
+      title: '4-2-1 scavenging header',
+      subtitle: 'No Knock / DPF Guide',
+      description:
+        'Long exhaust branches clear hot gas on petrol G models, while diesel D models need weekly highway drives to complete DPF soot regeneration.',
+      highlightPartId: 'maz-421-header',
+    },
+    {
+      step: 3,
+      title: '200-bar direct injection',
+      subtitle: 'GDI Intake Carbon',
+      description:
+        'Fuel sprays straight into the cylinder at 200 bar for cooling efficiency—clean intake carbon and EGR tracts every 100,000 km.',
+      highlightPartId: 'maz-gdi-rail',
+    },
+    {
+      step: 4,
+      title: 'Uganda fuel selection',
+      subtitle: 'Petrol G Advantage',
+      description:
+        'For Kampala stop-start driving, naturally aspirated SKYACTIV-G petrol avoids DPF clogs and diesel oil dilution completely.',
+      highlightPartId: 'maz-sky-core',
+    },
+  ],
+  'mazda-skyactiv-drive': [
+    {
+      step: 1,
+      title: '89% full-range lock-up',
+      subtitle: 'Zero CVT Shudder',
+      description:
+        'A compact torque converter locks its multi-plate clutch from ~10 km/h for crisp direct shifts without belt-CVT slip.',
+      highlightPartId: 'maz-lockup-tc',
+    },
+    {
+      step: 2,
+      title: '6-speed planetary stack',
+      subtitle: 'Direct Mechanical',
+      description:
+        'Three robust planetary gearsets deliver 6 fast rev-matched gears—refresh blue Mazda ATF FZ every 60,000 km.',
+      highlightPartId: 'maz-planetary-6at',
+    },
+    {
+      step: 3,
+      title: 'Internal mechatronic TCM',
+      subtitle: 'Blue ATF FZ Only',
+      description:
+        'The TCM sits directly inside the transaxle on the valve body for instant shift pressure control—never pour red ATF inside.',
+      highlightPartId: 'maz-mechatronic-tcm',
+    },
+    {
+      step: 4,
+      title: '50°C hidden dipstick check',
+      subtitle: 'Under Airbox',
+      description:
+        'Check Mazda ATF FZ level at 50°C using the bolted service dipstick tucked beneath the engine air filter box.',
+      highlightPartId: 'maz-mechatronic-tcm',
+    },
+  ],
+  'mazda-rhd-chassis': [
+    {
+      step: 1,
+      title: 'Dry RHD electric EPS',
+      subtitle: 'G-Vectoring Control',
+      description:
+        'Electric rack steering delivers sharp urban handling with zero hydraulic hoses or power-steering fluid leaks.',
+      highlightPartId: 'maz-rhd-eps',
+    },
+    {
+      step: 2,
+      title: 'Q-85 EFB start-stop battery',
+      subtitle: 'i-STOP / i-ELOOP',
+      description:
+        'Always replace with a Q-85 EFB battery and reset BMS—standard cheap batteries trigger flashing amber i-STOP lights and die within months.',
+      highlightPartId: 'maz-ieloop-battery',
+    },
+    {
+      step: 3,
+      title: 'Crossover MacPherson hubs',
+      subtitle: '5×114.3 Brakes',
+      description:
+        'High-caster front struts and wide lower arms keep the CX-5 planted on highway sweepers; service caliper slide pins against Kampala dust.',
+      highlightPartId: 'maz-front-suspension',
+    },
+    {
+      step: 4,
+      title: 'BMS voltage health check',
+      subtitle: '> 75% SOC Target',
+      description:
+        'Keep battery State of Charge above 75% so i-STOP, electric steering, and SkyActiv-Drive TCM electronics stay fault-free.',
+      highlightPartId: 'maz-ieloop-battery',
+    },
+  ],
 };

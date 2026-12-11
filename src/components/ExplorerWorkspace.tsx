@@ -101,6 +101,16 @@ export default function ExplorerWorkspace() {
                 4×4 • 1KD-FTV RHD
               </div>
             )}
+            {activeModule.id.startsWith('subaru-') && (
+              <div className="rounded-full border border-sky-500/50 bg-sky-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300 shadow-xs">
+                BOXER • AWD RHD
+              </div>
+            )}
+            {activeModule.id.startsWith('mazda-') && (
+              <div className="rounded-full border border-rose-500/50 bg-rose-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-rose-700 dark:text-rose-300 shadow-xs">
+                SKYACTIV • RHD
+              </div>
+            )}
           </div>
 
           {/* Top-Right Circular Icon Controls (Spark to Wheels style) */}

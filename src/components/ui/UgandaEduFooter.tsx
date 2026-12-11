@@ -71,8 +71,8 @@ export default function UgandaEduFooter() {
 
           <div className="grid grid-cols-2 gap-3 self-start">
             {[
-              { value: '14', label: 'Live 3D Systems' },
-              { value: '4 / 6', label: 'Live Uganda Cars' },
+              { value: '20', label: 'Live 3D Systems' },
+              { value: '6 / 6', label: 'Live Uganda Cars' },
               { value: '100%', label: 'Right-Hand Drive' },
               { value: 'UGX 35k', label: 'One-Time All-Access' },
             ].map((stat) => (
