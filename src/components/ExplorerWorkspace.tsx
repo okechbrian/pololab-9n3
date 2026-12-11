@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import {
   BookOpen,
@@ -22,6 +22,7 @@ import LeftSidebar from '@/components/ui/LeftSidebar';
 import RightLessonPanel from '@/components/ui/RightLessonPanel';
 import PinOverlay from '@/components/ui/PinOverlay';
 import PricingToolsModal from '@/components/ui/PricingToolsModal';
+import GlossaryModal from '@/components/ui/GlossaryModal';
 import UgandaEduFooter from '@/components/ui/UgandaEduFooter';
 
 const SceneCanvas = dynamic(() => import('@/components/scene/SceneCanvas'), {
@@ -52,6 +53,11 @@ export default function ExplorerWorkspace() {
   const triggerQuarterTurn = usePoloStore((s) => s.triggerQuarterTurn);
   const resetCamera = usePoloStore((s) => s.resetCamera);
   const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
+  const hydratePersistedState = usePoloStore((s) => s.hydratePersistedState);
+
+  useEffect(() => {
+    hydratePersistedState();
+  }, [hydratePersistedState]);
 
   const activeModule = MODULES_BY_ID[activeModuleId];
   const pinElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -243,6 +249,9 @@ export default function ExplorerWorkspace() {
 
       {/* UGX Pricing, TVET B2B & Local OBD/Parts Modal */}
       <PricingToolsModal />
+
+      {/* English / Luganda / Swahili Garage Glossary Modal */}
+      <GlossaryModal />
     </div>
   );
 }

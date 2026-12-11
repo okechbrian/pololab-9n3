@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Languages,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -27,6 +28,7 @@ export default function TopBar() {
   const toggleSidebar = usePoloStore((s) => s.toggleSidebar);
   const toggleTheme = usePoloStore((s) => s.toggleTheme);
   const openPricingModal = usePoloStore((s) => s.openPricingModal);
+  const toggleGlossary = usePoloStore((s) => s.toggleGlossary);
 
   const [vehicleOpen, setVehicleOpen] = useState(false);
   const vehicle = getVehicleById(activeVehicleId);
@@ -183,8 +185,18 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right: Uganda Commerce Tabs (OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
+      {/* Right: Uganda Commerce Tabs (Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
       <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={toggleGlossary}
+          title="English / Luganda / Swahili Garage Glossary"
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--ink-primary)] cursor-pointer"
+        >
+          <Languages className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          <span className="hidden xl:inline">Glossary</span>
+        </button>
+
         <button
           type="button"
           onClick={() => openPricingModal('tools')}

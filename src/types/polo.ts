@@ -24,9 +24,51 @@ export type Vec3 = [number, number, number];
 
 export type ThemeMode = 'light' | 'dark';
 
-export type RightPanelTab = 'overview' | 'steps' | 'diagnostics' | 'controls';
+export type RightPanelTab =
+  | 'overview'
+  | 'steps'
+  | 'diagnostics'
+  | 'quiz'
+  | 'controls';
 
 export type PricingModalTab = 'learners' | 'schools' | 'tools';
+
+export interface QuizQuestion {
+  id: string;
+  uvtabUnit: string;
+  scenario: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  obdHint?: string;
+}
+
+export interface GlossaryEntry {
+  id: string;
+  english: string;
+  luganda: string;
+  swahili: string;
+  garageSlang: string;
+  category:
+    | 'Engine'
+    | 'Transmission'
+    | 'Hybrid & Electrical'
+    | 'Chassis & RHD'
+    | 'Fluids & Service';
+  vehicleTags: string[];
+  ugandaTip: string;
+  obdHint?: string;
+}
+
+export interface UgandaLicense {
+  code: string;
+  plan: 'single' | 'all-access';
+  vehicleId?: string;
+  provider: 'mtn-momo' | 'airtel-money' | 'card';
+  phone: string;
+  amountUgx: number;
+  activatedAt: string;
+}
 
 export interface SensorReadoutSpec {
   label: string;

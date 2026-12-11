@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   Box,
   Cpu,
@@ -26,6 +27,7 @@ import { MODULE_STEPS } from '@/data/curriculum/steps';
 import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import type { SensorReadoutSpec } from '@/types/polo';
 import ModuleSchematics from './ModuleSchematics';
+import ModuleQuizPanel from './ModuleQuizPanel';
 
 function LiveTelemetryCard({
   readouts,
@@ -204,12 +206,13 @@ export default function RightLessonPanel() {
           </button>
         </div>
       )}
-      {/* 4-Tab Header (Spark to Wheels Overview / Steps / Controls + Uganda Diagnostics) */}
-      <div className="grid grid-cols-4 gap-0.5 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
+      {/* 5-Tab Header (Overview / Steps / Faults / Quiz / Controls) */}
+      <div className="grid grid-cols-5 gap-0.5 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
         {[
           { id: 'overview' as const, label: 'Overview', icon: BookOpen },
           { id: 'steps' as const, label: 'Steps', icon: ListOrdered },
           { id: 'diagnostics' as const, label: 'Faults', icon: Wrench },
+          { id: 'quiz' as const, label: 'Quiz', icon: Award },
           { id: 'controls' as const, label: 'Controls', icon: Sliders },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -219,13 +222,13 @@ export default function RightLessonPanel() {
               key={tab.id}
               type="button"
               onClick={() => setRightTab(tab.id)}
-              className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+              className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-semibold transition cursor-pointer ${
                 isActive
                   ? 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <Icon className="h-3 w-3 shrink-0" />
               <span>{tab.label}</span>
             </button>
           );
@@ -436,6 +439,8 @@ export default function RightLessonPanel() {
             )}
           </div>
         )}
+
+        {rightTab === 'quiz' && <ModuleQuizPanel key={activeModuleId} />}
 
         {rightTab === 'controls' && (
           <div className="space-y-4">

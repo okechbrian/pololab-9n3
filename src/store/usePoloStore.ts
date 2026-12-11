@@ -7,7 +7,11 @@ import type {
   PricingModalTab,
   RightPanelTab,
   ThemeMode,
+  UgandaLicense,
 } from '@/types/polo';
+
+const LICENSE_STORAGE_KEY = 'pololab_ug_license_v1';
+const QUIZ_STORAGE_KEY = 'pololab_ug_quiz_scores_v1';
 
 /**
  * Shared 60fps simulation telemetry ref updated inside R3F useFrame without
@@ -38,7 +42,10 @@ interface PoloState {
   rightTab: RightPanelTab;
   pricingModalOpen: boolean;
   pricingModalTab: PricingModalTab;
+  glossaryOpen: boolean;
   demoProUnlocked: boolean;
+  ugandaLicense: UgandaLicense | null;
+  quizScores: Partial<Record<ModuleId, { score: number; total: number }>>;
   cameraResetTick: number;
   cameraZoomTick: number;
   cameraZoomDir: 'in' | 'out';
@@ -63,7 +70,13 @@ interface PoloState {
   setRightTab: (tab: RightPanelTab) => void;
   openPricingModal: (tab?: PricingModalTab) => void;
   closePricingModal: () => void;
+  setGlossaryOpen: (open: boolean) => void;
+  toggleGlossary: () => void;
   toggleDemoProUnlocked: () => void;
+  activateUgandaLicense: (license: UgandaLicense) => void;
+  clearUgandaLicense: () => void;
+  recordQuizScore: (moduleId: ModuleId, score: number, total: number) => void;
+  hydratePersistedState: () => void;
   resetCamera: () => void;
   triggerZoom: (dir: 'in' | 'out') => void;
   triggerQuarterTurn: () => void;
@@ -88,7 +101,10 @@ export const usePoloStore = create<PoloState>((set) => ({
   rightTab: 'overview',
   pricingModalOpen: false,
   pricingModalTab: 'learners',
+  glossaryOpen: false,
   demoProUnlocked: false,
+  ugandaLicense: null,
+  quizScores: {},
   cameraResetTick: 0,
   cameraZoomTick: 0,
   cameraZoomDir: 'in',
@@ -167,8 +183,82 @@ export const usePoloStore = create<PoloState>((set) => ({
 
   closePricingModal: () => set({ pricingModalOpen: false }),
 
+  setGlossaryOpen: (open) => set({ glossaryOpen: open }),
+
+  toggleGlossary: () =>
+    set((state) => ({ glossaryOpen: !state.glossaryOpen })),
+
   toggleDemoProUnlocked: () =>
     set((state) => ({ demoProUnlocked: !state.demoProUnlocked })),
+
+  activateUgandaLicense: (license) =>
+    set(() => {
+      try {
+        window.localStorage.setItem(
+          LICENSE_STORAGE_KEY,
+          JSON.stringify(license),
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+      return {
+        ugandaLicense: license,
+        demoProUnlocked: true,
+      };
+    }),
+
+  clearUgandaLicense: () =>
+    set(() => {
+      try {
+        window.localStorage.removeItem(LICENSE_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return {
+        ugandaLicense: null,
+        demoProUnlocked: false,
+      };
+    }),
+
+  recordQuizScore: (moduleId, score, total) =>
+    set((state) => {
+      const prev = state.quizScores[moduleId];
+      const bestScore = prev ? Math.max(prev.score, score) : score;
+      const nextScores = {
+        ...state.quizScores,
+        [moduleId]: { score: bestScore, total },
+      };
+      try {
+        window.localStorage.setItem(
+          QUIZ_STORAGE_KEY,
+          JSON.stringify(nextScores),
+        );
+      } catch {
+        // ignore
+      }
+      return { quizScores: nextScores };
+    }),
+
+  hydratePersistedState: () =>
+    set(() => {
+      try {
+        const rawLic = window.localStorage.getItem(LICENSE_STORAGE_KEY);
+        const rawQuiz = window.localStorage.getItem(QUIZ_STORAGE_KEY);
+        const parsedLic = rawLic ? (JSON.parse(rawLic) as UgandaLicense) : null;
+        const parsedQuiz = rawQuiz
+          ? (JSON.parse(rawQuiz) as Partial<
+              Record<ModuleId, { score: number; total: number }>
+            >)
+          : {};
+        return {
+          ugandaLicense: parsedLic,
+          demoProUnlocked: Boolean(parsedLic),
+          quizScores: parsedQuiz,
+        };
+      } catch {
+        return {};
+      }
+    }),
 
   resetCamera: () =>
     set((state) => ({
