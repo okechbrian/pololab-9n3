@@ -14,6 +14,83 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
     kisekkaCounterName:
       'Original Toyota T-IV or Mobil 3309 (NEVER red Dexron II/III!)',
     hasInteractive3DSim: true,
+    neverFillTraps: [
+      {
+        name: 'Bellhousing Flywheel Inspection Window ("Hole with visible moving gears")',
+        looksLike:
+          'Top bellhousing opening (black/green rubber plug) where toothed starter ring gear is visible spinning.',
+        consequence:
+          'DRY BELLHOUSING! Zero oil enters the gearbox — floods the starter & flexplate on automatics, and instantly destroys the dry clutch disc on manuals!',
+      },
+      {
+        name: 'Unmarked Plain Bolt on Top of Manual 02T Housing',
+        looksLike:
+          'Hex/Torx case bolt sitting near the shift tower on 5-speed manual Polos.',
+        consequence:
+          'Internal reverse gear pivot bolt! Unscrewing it lets the reverse idler shaft drop inside the gearbox casing.',
+      },
+    ],
+    fillMethods: [
+      {
+        id: '09g-top-shortcut',
+        label: 'Top-Fill Shortcut (No Pump)',
+        badge: 'EASIEST FOR 09G',
+        difficulty: 'Easy Shortcut',
+        needsBottomPump: false,
+        simMode: 'top',
+        summary:
+          'Skip the M10×1.0 bottom fill adapter completely! Drain into a measured jug and gravity-funnel the exact same volume of JWS 3309 down the top breather vent tube (or clean G38 speed sensor port).',
+        entryPort:
+          'Black plastic top breather cap (under battery tray / airbox) OR top G38/G68 speed sensor hole (1× 10mm bolt — wipe spotless first!)',
+        caveat:
+          'Safe as long as the gearbox was not already leaking low. If you suspect a prior leak, pour 3.5L from the top and do one quick 2-min 35–45°C drip check at the bottom 5mm plug with engine idling in Park.',
+        steps: [
+          'Drain old ATF from bottom 5mm plug + green standpipe into a marked measuring jug (usually 3.0 – 3.3L).',
+          'Reinstall green standpipe (2 Nm) and outer 5mm plug with new crush washer (27 Nm).',
+          'Pop off the black plastic top breather cap beneath the airbox/battery tray (or remove the spotless G38 sensor held by one 10mm bolt).',
+          'Insert a clean narrow funnel and slowly pour the exact volume drained of fresh VW G 055 025 / Toyota Type T-IV.',
+          'Refit breather cap / sensor, start engine, cycle P→R→N→D→P, and optionally verify 35–45°C bottom drip if prior level was unknown.',
+        ],
+      },
+      {
+        id: '09g-bottom-oem',
+        label: 'Factory Bottom Pump (OEM)',
+        badge: 'EXACT LEVEL',
+        difficulty: 'Factory OEM',
+        needsBottomPump: true,
+        simMode: 'bottom',
+        summary:
+          'Official VW VAS 6262 method — pump 3.5–4.0L upward through the bottom M10×1.0 drain port (with green standpipe installed), then verify exact overflow drip at 35°C–45°C idling in Park.',
+        entryPort:
+          'Bottom sump 5mm Hex drain hole threaded with M10×1.0 brass fill adapter.',
+        steps: [
+          'Level Polo on 4 stands, drain outer 5mm plug + inner green standpipe (~3.2L total).',
+          'Screw green standpipe back in gently (2 Nm) — NEVER forget it!',
+          'Thread M10×1.0 adapter into drain hole and pump 3.5–4.0L cherry-red JWS 3309 upward.',
+          'Start engine, cycle P→R→N→D→P, monitor G93 = 35°C–45°C, open drain plug WITH ENGINE RUNNING until steady drip, then torque to 27 Nm.',
+        ],
+      },
+      {
+        id: '02t-manual-shortcut',
+        label: '5-Speed Manual (02T)',
+        badge: '15 MIN · NO HEAT CHECK',
+        difficulty: 'Manual Gearbox',
+        needsBottomPump: false,
+        simMode: 'manual',
+        summary:
+          'Manual Polo 9N3s have NO standpipe and NO 40°C engine-running check. Fill either through the 17mm Hex side fill plug OR gravity-funnel via the top Reverse Light Switch.',
+        entryPort:
+          'Side 17mm Hex fill plug OR top 22mm Reverse Light Switch (F4 — has 2-pin electrical plug).',
+        caveat:
+          'NEVER unscrew plain unlabeled top case bolts and NEVER pour oil into the bellhousing flywheel window!',
+        steps: [
+          'Crack the 17mm Hex side fill plug open first (or unplug & unscrew the 22mm Reverse Light Switch on top).',
+          'Remove bottom 17mm Hex drain plug, drain completely, and torque drain plug back to 30 Nm.',
+          'Pour exactly 1.9L – 2.0L of VW G 052 512 A2 / 75W (GL-4) synthetic gear oil until it just trickles out the side 17mm hole.',
+          'Reinstall fill plug (30 Nm) or Reverse Light Switch (20 Nm) & reconnect 2-pin plug.',
+        ],
+      },
+    ],
     manualVariantNote: {
       title: 'Have a 5-Speed Manual Polo 9N3 (02T Gearbox)?',
       summary:
@@ -247,7 +324,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'Fill to the MAX mark on the green dipstick. With front wheels raised and engine idling, turn the steering wheel slowly full-left to full-right 10 times (do not hold against the stop for >3 seconds), then top up to MAX.',
         torqueOrSpec: 'Capacity ~0.8L · Check cold MIN/MAX lines',
-        focusPartId: 'rhd-steering-rack',
+        focusPartId: 'steering-rack',
       },
     ],
   },
@@ -273,7 +350,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         title: 'Crack the 24mm Side Fill Plug BEFORE Draining',
         action:
           'Remove the left front wheel splash shield and loosen the 24mm "FE" or "TC" stamped side fill plug first so you never drain a gearbox you cannot refill.',
-        focusPartId: 'fielder-cvt-pulleys',
+        focusPartId: 'cvt-primary-pulley',
       },
       {
         step: 2,
@@ -281,7 +358,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'Remove the 6mm bottom drain plug, then reach up with the 6mm hex to unscrew the internal plastic level tube so ~3.5L drains cleanly. Reinstall the plastic tube hand-snug afterward.',
         warning: 'Never mix red ATF into a Toyota Super CVT-i — belt slip starts within 1 week.',
-        focusPartId: 'fielder-cvt-belt',
+        focusPartId: 'cvt-steel-belt',
       },
       {
         step: 3,
@@ -289,7 +366,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'Pour ~4.0L of Toyota CVT-FE through the side 24mm port, reinstall fill plug, start engine, cycle P-R-N-D-S-B, and at 35°C–45°C (engine idling in P) open the 6mm bottom plug until the overflow slows to a thin trickle. Torque plug to 40 Nm.',
         torqueOrSpec: '35°C – 45°C · Engine running in Park · Drain plug 40 Nm',
-        focusPartId: 'fielder-cvt-valvebody',
+        focusPartId: 'cvt-valve-body',
       },
     ],
   },
@@ -315,14 +392,14 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'Confirm READY light is OFF and keep the smart key away from the car. You do NOT need to touch any orange HV cables for routine fan cleaning.',
         warning: 'Never touch orange HV cables without Class 0 (1,000V) gloves & pulling the orange Service Plug.',
-        focusPartId: 'aqua-hv-service-plug',
+        focusPartId: 'hv-service-plug',
       },
       {
         step: 2,
         title: 'Unclip Under-Seat Intake Grille (Left Rear Seat Base)',
         action:
           'Pop the plastic push-clips holding the cooling intake vent below the rear seat cushion. Inspect the mesh — Kampala red dust and carpet lint commonly seal it 90% shut.',
-        focusPartId: 'aqua-hv-blower',
+        focusPartId: 'hv-cooling-blower',
       },
       {
         step: 3,
@@ -330,7 +407,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'Gently brush caked red dust off every curved blade of the cooling fan while vacuuming it away. Reassemble the grille and verify cool cabin air flows smoothly in READY mode.',
         torqueOrSpec: 'Repeat every 20,000 km in Uganda',
-        focusPartId: 'aqua-hv-pack',
+        focusPartId: 'hv-nimh-pack',
       },
     ],
   },
@@ -355,7 +432,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         title: 'Check Live Injector Feedback Values Cold & Hot',
         action:
           'Connect scanner and log Injection Feedback values at idle (A/C off). Any cylinder reading beyond ±3.0 mm³/st or loud morning diesel knock signals injector wear or blow-by.',
-        focusPartId: 'prado-common-rail',
+        focusPartId: 'kd-common-rail',
       },
       {
         step: 2,
@@ -363,7 +440,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'During an engine oil drain, slide an inspection camera up through the sump drain hole (or drop the lower pan) to confirm zero black carbon flakes are clogging the oil pickup mesh.',
         warning: 'A 70% clogged strainer starves the big-end bearings and seizes the 1KD-FTV engine!',
-        focusPartId: 'prado-1kd-core',
+        focusPartId: 'kd-iron-block',
       },
       {
         step: 3,
@@ -371,7 +448,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
         action:
           'If blow-by smoke vents from the oil filler cap at idle, pull the injectors, scrub the head seats spotless, fit updated OEM copper washers, and torque clamp bolts evenly to 24 Nm.',
         torqueOrSpec: 'Injector clamp bolts: 24 Nm · New fuel return seals',
-        focusPartId: 'prado-common-rail',
+        focusPartId: 'kd-common-rail',
       },
     ],
   },
@@ -386,6 +463,14 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
     estimatedUgx: 'UGX 240,000 – 340,000 (5L Subaru CVTF-II + 1.4L 75W-90)',
     fluidOrPartSpec: 'Subaru Genuine CVTF-II (Green) + Separate 75W-90 GL-5 Front Diff',
     kisekkaCounterName: 'Subaru CVTF-II (Green) — Separate from 75W-90 front diff gear oil!',
+    neverFillTraps: [
+      {
+        name: 'Forward Torx T70 Front Differential Drain Plug',
+        looksLike: 'Large T70 star-bit drain plug right forward of the black CVT pan.',
+        consequence:
+          'Draining T70 empties the 75W-90 front differential! If you refill the CVT thinking you drained it, the dry front diff seizes within 5 km!',
+      },
+    ],
     tools: [
       { name: '8mm Hex Bit (CVT Sump & Fill)', spec: 'CVT pan drain & rear-side fill plug' },
       { name: 'Torx T70 Socket (Front Diff ONLY!)', spec: 'Front differential drain plug sits forward of the CVT pan' },

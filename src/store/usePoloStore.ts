@@ -18,6 +18,7 @@ export const DEFAULT_GEARBOX_SIM: GearboxSimState = {
   drainPlugOpen: false,
   standpipeInstalled: true,
   fillHoseConnected: false,
+  topFillActive: false,
   engineRunning: false,
   gearPosition: 'P',
   atfTempC: 28,
@@ -56,6 +57,8 @@ interface PoloState {
   pricingModalOpen: boolean;
   pricingModalTab: PricingModalTab;
   glossaryOpen: boolean;
+  dashLightsOpen: boolean;
+  activeDashLightId: string | null;
   demoProUnlocked: boolean;
   ugandaLicense: UgandaLicense | null;
   quizScores: Partial<Record<ModuleId, { score: number; total: number }>>;
@@ -87,6 +90,9 @@ interface PoloState {
   closePricingModal: () => void;
   setGlossaryOpen: (open: boolean) => void;
   toggleGlossary: () => void;
+  openDashLights: (lightId?: string | null) => void;
+  closeDashLights: () => void;
+  jumpToFaultPart: (vehicleId: string, moduleId: ModuleId, partId?: string) => void;
   toggleDemoProUnlocked: () => void;
   activateUgandaLicense: (license: UgandaLicense) => void;
   clearUgandaLicense: () => void;
@@ -121,6 +127,8 @@ export const usePoloStore = create<PoloState>((set) => ({
   pricingModalOpen: false,
   pricingModalTab: 'learners',
   glossaryOpen: false,
+  dashLightsOpen: false,
+  activeDashLightId: null,
   demoProUnlocked: false,
   ugandaLicense: null,
   quizScores: {},
@@ -208,6 +216,27 @@ export const usePoloStore = create<PoloState>((set) => ({
 
   toggleGlossary: () =>
     set((state) => ({ glossaryOpen: !state.glossaryOpen })),
+
+  openDashLights: (lightId = null) =>
+    set({ dashLightsOpen: true, activeDashLightId: lightId }),
+
+  closeDashLights: () => set({ dashLightsOpen: false }),
+
+  jumpToFaultPart: (vehicleId, moduleId, partId) =>
+    set((state) => ({
+      dashLightsOpen: false,
+      activeVehicleId: vehicleId,
+      activeModuleId: moduleId,
+      visitedModules: state.visitedModules.includes(moduleId)
+        ? state.visitedModules
+        : [...state.visitedModules, moduleId],
+      selectedPartId: partId ?? null,
+      hoveredPartId: null,
+      rightTab: 'diagnostics',
+      mobileDrawerOpen: true,
+      zoomToPartTick: partId ? state.zoomToPartTick + 1 : state.zoomToPartTick,
+      cameraResetTick: partId ? state.cameraResetTick : state.cameraResetTick + 1,
+    })),
 
   toggleDemoProUnlocked: () =>
     set((state) => ({ demoProUnlocked: !state.demoProUnlocked })),

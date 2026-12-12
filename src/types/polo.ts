@@ -75,12 +75,58 @@ export interface GearboxSimState {
   drainPlugOpen: boolean;
   standpipeInstalled: boolean;
   fillHoseConnected: boolean;
+  topFillActive: boolean;
   engineRunning: boolean;
   gearPosition: 'P' | 'R' | 'N' | 'D';
   atfTempC: number;
   selectedFluid: 'jws3309' | 'dexron3';
   fluidLiters: number; // 0.0 to 4.5 (pan fill target ~3.5L, exact level at standpipe = 3.2L engine running @ 40°C)
   fluidFreshness: 'old' | 'fresh';
+}
+
+export interface FillMethodOption {
+  id: string;
+  label: string;
+  badge: string;
+  difficulty: 'Easy Shortcut' | 'Factory OEM' | 'Manual Gearbox';
+  needsBottomPump: boolean;
+  summary: string;
+  entryPort: string;
+  caveat?: string;
+  steps: string[];
+  simMode?: 'bottom' | 'top' | 'manual';
+}
+
+export interface NeverFillTrap {
+  name: string;
+  looksLike: string;
+  consequence: string;
+}
+
+export interface DashLightCause {
+  rank: number;
+  title: string;
+  symptomTags: string[];
+  likelihood: 'Very Common' | 'Common' | 'Critical Check';
+  diyTest: string;
+  fix: string;
+  obdCodes: string[];
+  estimatedUgx: string;
+  targetModuleId: ModuleId;
+  targetPartId?: string;
+}
+
+export interface DashWarningLight {
+  id: string;
+  vehicleId: string;
+  code: string;
+  name: string;
+  color: 'amber' | 'red';
+  urgency: 'STOP IMMEDIATELY' | 'DRIVE WITH CARE' | 'SERVICE SOON';
+  whatItMeans: string;
+  canDriveNote: string;
+  symptoms: string[];
+  causes: DashLightCause[];
 }
 
 export interface ServiceToolItem {
@@ -111,6 +157,8 @@ export interface ServiceProcedure {
   fluidOrPartSpec: string;
   kisekkaCounterName: string;
   hasInteractive3DSim?: boolean;
+  fillMethods?: FillMethodOption[];
+  neverFillTraps?: NeverFillTrap[];
   manualVariantNote?: {
     title: string;
     summary: string;

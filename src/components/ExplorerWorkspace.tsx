@@ -23,6 +23,7 @@ import RightLessonPanel from '@/components/ui/RightLessonPanel';
 import PinOverlay from '@/components/ui/PinOverlay';
 import PricingToolsModal from '@/components/ui/PricingToolsModal';
 import GlossaryModal from '@/components/ui/GlossaryModal';
+import DashLightTriageModal from '@/components/ui/DashLightTriageModal';
 import UgandaEduFooter from '@/components/ui/UgandaEduFooter';
 
 const SceneCanvas = dynamic(() => import('@/components/scene/SceneCanvas'), {
@@ -252,6 +253,9 @@ export default function ExplorerWorkspace() {
 
       {/* English / Luganda / Swahili Garage Glossary Modal */}
       <GlossaryModal />
+
+      {/* Dashboard Warning Lights & EPC Triage Modal */}
+      <DashLightTriageModal />
     </div>
   );
 }

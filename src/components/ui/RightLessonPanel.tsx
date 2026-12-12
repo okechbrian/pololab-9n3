@@ -12,6 +12,7 @@ import {
   Cpu,
   Droplets,
   Eye,
+  Gauge,
   Layers,
   ListOrdered,
   Pause,
@@ -130,6 +131,7 @@ export default function RightLessonPanel() {
   const toggleStepHold = usePoloStore((s) => s.toggleStepHold);
   const triggerStepAdvance = usePoloStore((s) => s.triggerStepAdvance);
   const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
+  const openDashLights = usePoloStore((s) => s.openDashLights);
 
   const [hudPhase, setHudPhase] = useState({ crankDeg: 0, firingCyl: 1, cvtRatio: 1.42 });
   useEffect(() => {
@@ -320,6 +322,29 @@ export default function RightLessonPanel() {
 
         {rightTab === 'diagnostics' && (
           <div className="space-y-3.5">
+            <button
+              type="button"
+              onClick={() =>
+                openDashLights(
+                  activeVehicleId === 'vw-polo-9n3' ? 'polo-epc' : null,
+                )
+              }
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-left transition hover:bg-amber-500/20 cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Gauge className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--ink-primary)]">
+                    Warning Light on Your Dash? (EPC, Oil, ABS, PRNDS)
+                  </div>
+                  <div className="truncate text-[10px] text-[var(--ink-secondary)]">
+                    Open interactive Dashboard Triage → exact cause, DIY test &amp; UGX fix
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+            </button>
+
             {selectedPart ? (
               <>
                 <div className="flex items-start justify-between gap-2 border-b border-[var(--border-card)] pb-3">

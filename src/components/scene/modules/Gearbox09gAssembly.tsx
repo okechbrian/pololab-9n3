@@ -157,6 +157,8 @@ export default function Gearbox09gAssembly() {
   const drainPlugGroupRef = useRef<THREE.Group>(null);
   const dripStreamRef = useRef<THREE.InstancedMesh>(null);
   const fillPulseRef = useRef<THREE.InstancedMesh>(null);
+  const topFillPulseRef = useRef<THREE.InstancedMesh>(null);
+  const dangerRingRef = useRef<THREE.Mesh>(null);
   const fluidLevelAnimRef = useRef(0.24);
   const serviceTimeRef = useRef(0);
 
@@ -387,6 +389,32 @@ export default function Gearbox09gAssembly() {
       }
       fillPulseRef.current.instanceMatrix.needsUpdate = true;
     }
+
+    // Downward gravity flow particles through safe Top Breather / G38 shortcut port
+    if (topFillPulseRef.current) {
+      for (let i = 0; i < 8; i++) {
+        if (!gearboxSim.topFillActive) {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.001);
+        } else {
+          const u = (i / 8 + serviceTimeRef.current * 1.15) % 1;
+          dummy.position.set(0.68, 2.08 - u * 0.72, 0.16);
+          dummy.scale.setScalar(0.95);
+        }
+        dummy.updateMatrix();
+        topFillPulseRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      topFillPulseRef.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // Pulse the red NEVER-FILL Flywheel Inspection Window warning ring in Service mode
+    if (dangerRingRef.current) {
+      const mat = dangerRingRef.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity =
+        rightTab === 'service'
+          ? 0.45 + 0.45 * Math.sin(serviceTimeRef.current * 5.0)
+          : 0.15;
+    }
   });
 
   const caseOpacity = cutawayMode
@@ -611,6 +639,67 @@ export default function Gearbox09gAssembly() {
             <meshBasicMaterial
               color={
                 gearboxSim.selectedFluid === 'dexron3' ? '#f59e0b' : '#fb7185'
+              }
+            />
+          </instancedMesh>
+
+          {/* RED "NEVER-FILL" DANGER ZONE: BELLHOUSING FLYWHEEL INSPECTION WINDOW */}
+          <group position={[-1.92, CENTER_Y + 0.96, 0.12]}>
+            <mesh
+              ref={dangerRingRef}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
+              <torusGeometry args={[0.14, 0.026, 12, 24]} />
+              <meshStandardMaterial
+                color="#ef4444"
+                roughness={0.35}
+                metalness={0.2}
+                emissive="#dc2626"
+                emissiveIntensity={0.45}
+              />
+            </mesh>
+            {/* Dark dry bellhousing opening showing ring-gear cavity */}
+            <mesh>
+              <cylinderGeometry args={[0.115, 0.115, 0.04, 18]} />
+              <meshStandardMaterial color="#18181b" roughness={0.85} />
+            </mesh>
+          </group>
+
+          {/* SAFE TOP-FILL SHORTCUT PORT: TOP BREATHER VENT TUBE / G38 PORT */}
+          <group position={[0.68, CENTER_Y + 0.96, 0.16]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.055, 0.062, 0.16, 16]} />
+              <meshStandardMaterial
+                color="#0ea5e9"
+                roughness={0.32}
+                metalness={0.25}
+                emissive="#0284c7"
+                emissiveIntensity={gearboxSim.topFillActive ? 0.65 : 0.2}
+              />
+              <Edges color={inkColor} threshold={20} />
+            </mesh>
+            {/* Gravity Funnel Cone when Top-Fill Shortcut is active */}
+            {gearboxSim.topFillActive && (
+              <mesh position={[0, 0.28, 0]}>
+                <coneGeometry args={[0.18, 0.26, 18, 1, true]} />
+                <meshStandardMaterial
+                  color="#38bdf8"
+                  side={THREE.DoubleSide}
+                  transparent
+                  opacity={0.72}
+                  roughness={0.25}
+                />
+                <Edges color={inkColor} threshold={20} />
+              </mesh>
+            )}
+          </group>
+
+          {/* ANIMATED TOP-FILL GRAVITY FLOW PULSES */}
+          <instancedMesh ref={topFillPulseRef} args={[undefined, undefined, 8]}>
+            <sphereGeometry args={[0.026, 8, 8]} />
+            <meshBasicMaterial
+              color={
+                gearboxSim.selectedFluid === 'dexron3' ? '#f59e0b' : '#f43f5e'
               }
             />
           </instancedMesh>

@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Clock,
   Droplets,
+  Gauge,
   Languages,
   Moon,
   PanelLeftClose,
@@ -31,6 +32,7 @@ export default function TopBar() {
   const toggleTheme = usePoloStore((s) => s.toggleTheme);
   const openPricingModal = usePoloStore((s) => s.openPricingModal);
   const toggleGlossary = usePoloStore((s) => s.toggleGlossary);
+  const openDashLights = usePoloStore((s) => s.openDashLights);
   const launchServiceGuide = usePoloStore((s) => s.launchServiceGuide);
 
   const [vehicleOpen, setVehicleOpen] = useState(false);
@@ -189,8 +191,24 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right: Uganda Commerce Tabs (Service Lab, Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
+      {/* Right: Uganda Commerce Tabs (Dash Lights, Service Lab, Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
       <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setVehicleOpen(false);
+            setServiceOpen(false);
+            openDashLights(
+              activeVehicleId === 'vw-polo-9n3' ? 'polo-epc' : null,
+            );
+          }}
+          title="Dashboard Warning Lights & EPC Fault Triage"
+          className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-500/25 dark:text-amber-300 cursor-pointer"
+        >
+          <Gauge className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">Dash Lights</span>
+        </button>
+
         {/* Quick Service Guides Dropdown */}
         <div className="relative">
           <button

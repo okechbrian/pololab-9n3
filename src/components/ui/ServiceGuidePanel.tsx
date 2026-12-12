@@ -126,6 +126,7 @@ export default function ServiceGuidePanel() {
 
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
   const [showTools, setShowTools] = useState(true);
+  const [activeMethodIdx, setActiveMethodIdx] = useState(0);
 
   const procedure = getServiceByModuleId(activeModuleId);
   const vehicleProcedures = getServicesByVehicleId(activeVehicleId);
@@ -317,6 +318,120 @@ export default function ServiceGuidePanel() {
         </div>
       </div>
 
+      {/* RED "NEVER-FILL" DANGER TRAPS WARNING */}
+      {procedure.neverFillTraps && procedure.neverFillTraps.length > 0 && (
+        <div className="rounded-xl border-2 border-rose-500/60 bg-rose-500/10 p-3">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-rose-800 dark:text-rose-200 uppercase">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span>STOP — DO NOT POUR OIL IN THESE HOLES!</span>
+          </div>
+          <div className="mt-2 space-y-2">
+            {procedure.neverFillTraps.map((trap) => (
+              <div
+                key={trap.name}
+                className="rounded-lg border border-rose-500/35 bg-[var(--bg-card)] p-2.5 text-[11px] leading-snug"
+              >
+                <div className="font-bold text-rose-700 dark:text-rose-300">
+                  ✗ {trap.name}
+                </div>
+                <div className="mt-0.5 text-[var(--ink-muted)]">
+                  <strong>Looks like:</strong> {trap.looksLike}
+                </div>
+                <div className="mt-0.5 font-semibold text-[var(--ink-primary)]">
+                  {trap.consequence}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* MULTI-METHOD SAFE FILL SWITCHER (Bottom OEM vs Top-Fill Shortcut vs Manual 02T) */}
+      {procedure.fillMethods && procedure.fillMethods.length > 0 && (
+        <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+          <div className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+            Choose Your Filling Method (No Drama!)
+          </div>
+          <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+            {procedure.fillMethods.map((method, idx) => {
+              const isSelected = idx === activeMethodIdx;
+              return (
+                <button
+                  key={method.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveMethodIdx(idx);
+                    if (procedure.hasInteractive3DSim) {
+                      if (method.simMode === 'top') {
+                        updateGearboxSim({
+                          topFillActive: true,
+                          fillHoseConnected: false,
+                          drainPlugOpen: false,
+                          standpipeInstalled: true,
+                          fluidFreshness: 'fresh',
+                          fluidLiters: 3.3,
+                        });
+                      } else if (method.simMode === 'bottom') {
+                        updateGearboxSim({
+                          topFillActive: false,
+                          fillHoseConnected: true,
+                          drainPlugOpen: true,
+                          standpipeInstalled: true,
+                          fluidFreshness: 'fresh',
+                          fluidLiters: 3.9,
+                        });
+                      } else {
+                        updateGearboxSim({
+                          topFillActive: false,
+                          fillHoseConnected: false,
+                        });
+                      }
+                    }
+                  }}
+                  className={`rounded-lg border p-2 text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                      : 'border-[var(--border-card)] bg-[var(--bg-card)] hover:border-[var(--accent-primary)]/50'
+                  }`}
+                >
+                  <div className="font-mono text-[9px] font-bold text-[var(--accent-primary)]">
+                    {method.badge}
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-bold leading-tight text-[var(--ink-primary)]">
+                    {method.label}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {(() => {
+            const activeMethod =
+              procedure.fillMethods[activeMethodIdx] ?? procedure.fillMethods[0];
+            return (
+              <div className="mt-2.5 rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 text-[11px] leading-relaxed">
+                <p className="text-[var(--ink-secondary)]">
+                  {activeMethod.summary}
+                </p>
+                <div className="mt-1.5 rounded bg-[var(--bg-card-subtle)] px-2 py-1 font-mono text-[10px] text-[var(--accent-primary)]">
+                  <strong>Safe Fill Port:</strong> {activeMethod.entryPort}
+                </div>
+                <ol className="mt-2 list-decimal space-y-1 pl-4 text-[var(--ink-primary)]">
+                  {activeMethod.steps.map((st) => (
+                    <li key={st}>{st}</li>
+                  ))}
+                </ol>
+                {activeMethod.caveat && (
+                  <p className="mt-2 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                    Note: {activeMethod.caveat}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
       {/* Interactive 3D 09G Mistake Simulator */}
       {procedure.hasInteractive3DSim && verdict && (
         <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
@@ -376,6 +491,7 @@ export default function ServiceGuidePanel() {
               onClick={() =>
                 updateGearboxSim({
                   fillHoseConnected: !gearboxSim.fillHoseConnected,
+                  topFillActive: false,
                   drainPlugOpen: !gearboxSim.fillHoseConnected
                     ? true
                     : gearboxSim.drainPlugOpen,
@@ -393,7 +509,30 @@ export default function ServiceGuidePanel() {
                   : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
               }`}
             >
-              Fill Pump: {gearboxSim.fillHoseConnected ? 'PUMPING' : 'Off'}
+              Bottom Pump: {gearboxSim.fillHoseConnected ? 'ON' : 'Off'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateGearboxSim({
+                  topFillActive: !gearboxSim.topFillActive,
+                  fillHoseConnected: false,
+                  drainPlugOpen: false,
+                  standpipeInstalled: true,
+                  fluidFreshness: 'fresh',
+                  fluidLiters: !gearboxSim.topFillActive
+                    ? 3.4
+                    : gearboxSim.fluidLiters,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                gearboxSim.topFillActive
+                  ? 'border-sky-500 bg-sky-600 text-white'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              Top Funnel: {gearboxSim.topFillActive ? 'FILLING' : 'Off'}
             </button>
 
             <button
@@ -401,13 +540,13 @@ export default function ServiceGuidePanel() {
               onClick={() =>
                 updateGearboxSim({ engineRunning: !gearboxSim.engineRunning })
               }
-              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+              className={`col-span-2 rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
                 gearboxSim.engineRunning
                   ? 'border-emerald-500 bg-emerald-600 text-white'
                   : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
               }`}
             >
-              Engine: {gearboxSim.engineRunning ? 'IDLING (P)' : 'OFF'}
+              Engine: {gearboxSim.engineRunning ? 'IDLING IN PARK (P)' : 'OFF'}
             </button>
           </div>
 
