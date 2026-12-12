@@ -18,10 +18,10 @@ export default function StudioLighting() {
         ]}
       />
 
-      {/* Key Light — crisp studio overhead softbox illumination */}
+      {/* Key Light — sculpted overhead studio softbox for crisp bevels & shadows */}
       <directionalLight
-        position={[6, 11, 7]}
-        intensity={isLight ? 1.95 : 2.6}
+        position={[6.5, 11.5, 7.5]}
+        intensity={isLight ? 2.2 : 2.8}
         color="#f8fafc"
         castShadow
         shadow-mapSize-width={2048}
@@ -32,22 +32,22 @@ export default function StudioLighting() {
         shadow-camera-right={6}
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
-        shadow-bias={-0.0004}
-        shadow-radius={3}
+        shadow-bias={-0.00035}
+        shadow-radius={2.5}
       />
 
-      {/* Fill Light */}
+      {/* Cool Studio Fill Light */}
       <directionalLight
-        position={[-9, 4, -5]}
-        intensity={isLight ? 0.85 : 1.1}
-        color={isLight ? '#e0f2fe' : '#60a5fa'}
+        position={[-9, 4.5, -5]}
+        intensity={isLight ? 0.72 : 1.05}
+        color={isLight ? '#dbeafe' : '#60a5fa'}
       />
 
-      {/* Rim Light */}
+      {/* Warm Machined Rim Accent Light */}
       <directionalLight
-        position={[-2, 7, -9]}
-        intensity={isLight ? 0.9 : 1.6}
-        color={isLight ? '#fef3c7' : '#fbbf24'}
+        position={[-2, 7.5, -9]}
+        intensity={isLight ? 1.15 : 1.75}
+        color={isLight ? '#fde68a' : '#fbbf24'}
       />
 
       {/* Bore & Under-Chassis Accent Light */}
@@ -123,11 +123,11 @@ export default function StudioLighting() {
         frames={1}
         resolution={256}
         position={[0, -1.71, 0]}
-        opacity={isLight ? 0.28 : 0.5}
+        opacity={isLight ? 0.36 : 0.56}
         scale={12}
-        blur={2.4}
+        blur={2.1}
         far={5}
-        color={isLight ? '#475569' : '#020617'}
+        color={isLight ? '#334155' : '#020617'}
       />
     </>
   );

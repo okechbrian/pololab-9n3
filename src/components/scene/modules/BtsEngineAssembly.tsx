@@ -8,6 +8,14 @@ import { btsEngineModule } from '@/data/modules/btsEngine';
 import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
+import {
+  createContouredSumpGeometry,
+  createHelicalSpringGeometry,
+  createMachinedPistonGeometry,
+  createRibbedPulleyGeometry,
+  createSteppedValveCoverGeometry,
+  generateRectBoltRing,
+} from '../cadLibrary';
 
 const CYL_X = [-1.65, -0.55, 0.55, 1.65] as const;
 const CRANK_Y = -0.75;
@@ -174,13 +182,21 @@ export default function BtsEngineAssembly() {
   const chainTan = useMemo(() => new THREE.Vector3(), []);
   const chainUp = useMemo(() => new THREE.Vector3(1, 0, 0), []);
 
-  // Procedural geometries
+  // Procedural geometries (SpannerLab CAD Library)
   const geometries = useMemo(() => {
-    const piston = createPistonGeometry();
+    const piston = createMachinedPistonGeometry(0.365, 0.44);
+    const valveSpring = createHelicalSpringGeometry(0.062, 0.22, 4.5, 0.011, 48);
+    const sumpCut = createContouredSumpGeometry(4.28, 0.68, 0.72);
+    const sumpFull = createContouredSumpGeometry(4.28, 0.68, 1.38);
+    const valveCoverCut = createSteppedValveCoverGeometry(4.36, 0.72);
+    const valveCoverFull = createSteppedValveCoverGeometry(4.36, 1.44);
+    const damperPulley = createRibbedPulleyGeometry(0.38, 0.22, 5);
     const counterweight = createCounterweightGeometry();
     const camLobe = createCamLobeGeometry();
     const crankSprocket = createSprocketGeometry(0.24, 16, 0.08, 0.08);
     const camSprocket = createSprocketGeometry(0.44, 32, 0.08, 0.11);
+    const sumpBolts = generateRectBoltRing(4.12, 1.28, -0.84, 7, 3, !false);
+    const coverBolts = generateRectBoltRing(4.18, 1.32, 2.02, 6, 3, true);
 
     // Closed timing chain path in YZ plane at x = CHAIN_X
     const chainCurve = new THREE.CatmullRomCurve3(
@@ -240,6 +256,14 @@ export default function BtsEngineAssembly() {
 
     return {
       piston,
+      valveSpring,
+      sumpCut,
+      sumpFull,
+      valveCoverCut,
+      valveCoverFull,
+      damperPulley,
+      sumpBolts,
+      coverBolts,
       counterweight,
       camLobe,
       crankSprocket,
@@ -409,151 +433,268 @@ export default function BtsEngineAssembly() {
     void chainUp;
   });
 
-  const blockOpacity = cutawayMode
-    ? blockVis.isSelected
-      ? 0.28
-      : 0.16
-    : blockVis.isDimmed
-      ? 0.65
-      : 0.94;
-  const blockTransparent = cutawayMode || blockVis.isDimmed;
+  const cutFaceColor = '#c84324'; // Museum cutaway machined section-rim vermilion
 
   return (
     <group position={[0, 0, 0]}>
-      {/* 1. CYLINDER BLOCK, HEAD & SUMP */}
+      {/* 1. MUSEUM-GRADE OPAQUE OPEN-SECTION CYLINDER BLOCK, HEAD & CONTOURED SUMP */}
       <SelectablePart
         partId="engine-block"
         explodedOffset={PARTS_MAP['engine-block'].explodedOffset}
       >
         <group>
-          {/* Main aluminum block outer shell */}
-          <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
-            <boxGeometry args={[4.45, 1.75, 1.48]} />
+          {/* Rear Solid Cast-Aluminum Block Half (100% OPAQUE in Cutaway — zero fog in front of pistons!) */}
+          <mesh
+            position={[0, 0.25, cutawayMode ? -0.39 : 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[4.45, 1.75, cutawayMode ? 0.72 : 1.48]} />
             <meshStandardMaterial
               color="#94a3b8"
               metalness={0.68}
-              roughness={0.35}
+              roughness={0.38}
               bumpMap={textures?.castAluminum}
-              bumpScale={0.012}
-              transparent={blockTransparent}
-              opacity={blockOpacity}
-              depthWrite={!cutawayMode}
+              bumpScale={0.016}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={18} />
+            <Edges color={inkColor} threshold={28} />
           </mesh>
 
-          {/* 4 Cylinder liner sleeves (always crisp inside cutaway) */}
+          {/* Left & Right Cutaway Side Wall Cheeks + Vermilion Section-Cut Rims */}
+          {cutawayMode && (
+            <>
+              {[-2.14, 2.14].map((wx, idx) => (
+                <group key={`block-cheek-${idx}`} position={[wx, 0.25, 0.34]}>
+                  <mesh castShadow receiveShadow>
+                    <boxGeometry args={[0.16, 1.75, 0.76]} />
+                    <meshStandardMaterial
+                      color="#94a3b8"
+                      metalness={0.68}
+                      roughness={0.38}
+                      bumpMap={textures?.castAluminum}
+                      bumpScale={0.016}
+                    />
+                  </mesh>
+                  {/* Machined Cutaway Rim Face */}
+                  <mesh position={[0, 0, 0.385]}>
+                    <boxGeometry args={[0.145, 1.72, 0.016]} />
+                    <meshStandardMaterial
+                      color={cutFaceColor}
+                      metalness={0.25}
+                      roughness={0.45}
+                    />
+                  </mesh>
+                </group>
+              ))}
+
+              {/* Pink G12+ Water-Jacket Coolant Cavities Between Cylinder Bores */}
+              {[-1.1, 0, 1.1].map((jx, idx) => (
+                <mesh key={`water-jacket-${idx}`} position={[jx, 0.56, -0.02]}>
+                  <boxGeometry args={[0.16, 0.88, 0.045]} />
+                  <meshStandardMaterial
+                    color="#ec4899"
+                    emissive="#be185d"
+                    emissiveIntensity={0.28}
+                    roughness={0.25}
+                  />
+                </mesh>
+              ))}
+            </>
+          )}
+
+          {/* 4 Honed Steel Cylinder Liners (Rear Open Half-Barrels in Cutaway — razor-sharp piston visibility!) */}
           {CYL_X.map((cx, idx) => (
-            <mesh key={`liner-${idx}`} position={[cx, 0.52, 0]}>
-              <cylinderGeometry args={[0.42, 0.42, 1.25, 28, 1, true]} />
+            <group key={`liner-${idx}`} position={[cx, 0.52, 0]}>
+              <mesh>
+                <cylinderGeometry
+                  args={[
+                    0.425,
+                    0.425,
+                    1.24,
+                    32,
+                    1,
+                    true,
+                    cutawayMode ? Math.PI : 0,
+                    cutawayMode ? Math.PI : Math.PI * 2,
+                  ]}
+                />
+                <meshStandardMaterial
+                  color="#475569"
+                  metalness={0.88}
+                  roughness={0.22}
+                  bumpMap={textures?.brushedSteel}
+                  bumpScale={0.006}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+              {/* Machined Liner Lip Rim */}
+              {cutawayMode && (
+                <>
+                  <mesh position={[-0.425, 0, 0]}>
+                    <boxGeometry args={[0.032, 1.24, 0.035]} />
+                    <meshStandardMaterial color={cutFaceColor} roughness={0.4} />
+                  </mesh>
+                  <mesh position={[0.425, 0, 0]}>
+                    <boxGeometry args={[0.032, 1.24, 0.035]} />
+                    <meshStandardMaterial color={cutFaceColor} roughness={0.4} />
+                  </mesh>
+                </>
+              )}
+            </group>
+          ))}
+
+          {/* 5 Cast Main Bearing Bulkhead Caps Beneath Crankshaft */}
+          {[-2.15, -1.1, 0, 1.1, 2.15].map((bx, idx) => (
+            <mesh key={`main-cap-${idx}`} position={[bx, -0.78, -0.18]} castShadow>
+              <boxGeometry args={[0.16, 0.42, 0.62]} />
               <meshStandardMaterial
                 color="#64748b"
-                metalness={0.82}
-                roughness={0.28}
-                side={THREE.DoubleSide}
-                transparent
-                opacity={cutawayMode ? 0.28 : 0.9}
-                depthWrite={!cutawayMode}
-                emissive={blockVis.emissive}
-                emissiveIntensity={blockVis.emissiveIntensity * 0.5}
+                metalness={0.78}
+                roughness={0.34}
               />
             </mesh>
           ))}
 
-          {/* Multi-layer steel head gasket deck plate */}
-          <mesh position={[0, 1.15, 0]}>
-            <boxGeometry args={[4.5, 0.055, 1.52]} />
+          {/* Multi-Layer Steel (MLS) Head Gasket Deck Plate */}
+          <mesh position={[0, 1.14, cutawayMode ? -0.36 : 0]}>
+            <boxGeometry args={[4.5, 0.055, cutawayMode ? 0.78 : 1.52]} />
             <meshStandardMaterial
-              color="#38bdf8"
-              metalness={0.75}
-              roughness={0.3}
-              transparent
-              opacity={cutawayMode ? 0.55 : 0.95}
-              emissive={blockVis.emissive}
-              emissiveIntensity={blockVis.emissiveIntensity}
+              color="#0284c7"
+              metalness={0.72}
+              roughness={0.28}
             />
           </mesh>
 
-          {/* Cylinder Head Casting */}
-          <mesh position={[0, 1.56, 0]} castShadow>
-            <boxGeometry args={[4.48, 0.78, 1.5]} />
+          {/* Opaque Rear Cylinder Head Casting + Machined Cut Rim */}
+          <mesh
+            position={[0, 1.56, cutawayMode ? -0.39 : 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[4.48, 0.78, cutawayMode ? 0.72 : 1.5]} />
             <meshStandardMaterial
               color="#cbd5e1"
-              metalness={0.65}
-              roughness={0.38}
+              metalness={0.62}
+              roughness={0.36}
               bumpMap={textures?.castAluminum}
-              bumpScale={0.012}
-              transparent={blockTransparent}
-              opacity={cutawayMode ? (blockVis.isSelected ? 0.25 : 0.14) : 0.92}
-              depthWrite={!cutawayMode}
+              bumpScale={0.015}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={18} />
+            <Edges color={inkColor} threshold={28} />
           </mesh>
+          {cutawayMode && (
+            <mesh position={[0, 1.56, -0.022]}>
+              <boxGeometry args={[4.46, 0.08, 0.02]} />
+              <meshStandardMaterial color={cutFaceColor} roughness={0.42} />
+            </mesh>
+          )}
 
-          {/* Cam / Valve Cover */}
-          <mesh position={[0, 2.18, 0]}>
-            <boxGeometry args={[4.42, 0.42, 1.44]} />
+          {/* Contoured Stepped Composite DOHC Valve Cover + 5W-40 Oil Filler Cap */}
+          <mesh
+            geometry={
+              cutawayMode ? geometries.valveCoverCut : geometries.valveCoverFull
+            }
+            position={[0, 1.97, cutawayMode ? -0.74 : -0.72]}
+            castShadow
+          >
             <meshStandardMaterial
               color="#1e293b"
-              metalness={0.35}
-              roughness={0.6}
+              metalness={0.28}
+              roughness={0.58}
               bumpMap={textures?.rubberGrain}
-              bumpScale={0.01}
-              transparent={blockTransparent}
-              opacity={cutawayMode ? (blockVis.isSelected ? 0.32 : 0.18) : 0.95}
-              depthWrite={!cutawayMode}
+              bumpScale={0.012}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={18} />
           </mesh>
+          {/* Oil Filler Cap (Top-Left of Valve Cover) */}
+          <group position={[-1.72, 2.38, -0.35]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.17, 0.16, 0.11, 20]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.45} metalness={0.25} />
+            </mesh>
+            <mesh position={[0, 0.06, 0]}>
+              <boxGeometry args={[0.24, 0.035, 0.065]} />
+              <meshStandardMaterial color="#f59e0b" roughness={0.4} />
+            </mesh>
+          </group>
 
-          {/* Oil Sump Pan + Amber Engine Oil Pool */}
-          <mesh position={[0, -1.25, 0]} castShadow>
-            <boxGeometry args={[4.25, 0.65, 1.38]} />
+          {/* Contoured Finned Cast-Aluminum Deep-Sump Oil Pan */}
+          <mesh
+            geometry={cutawayMode ? geometries.sumpCut : geometries.sumpFull}
+            position={[0, -1.16, cutawayMode ? -0.34 : 0]}
+            castShadow
+            receiveShadow
+          >
             <meshStandardMaterial
-              color="#0f172a"
-              metalness={0.5}
-              roughness={0.48}
+              color="#1e293b"
+              metalness={0.58}
+              roughness={0.42}
               bumpMap={textures?.stampedSteel}
-              bumpScale={0.01}
-              transparent={blockTransparent}
-              opacity={cutawayMode ? (blockVis.isSelected ? 0.38 : 0.22) : 0.96}
-              depthWrite={!cutawayMode}
+              bumpScale={0.012}
               emissive={blockVis.emissive}
               emissiveIntensity={blockVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={18} />
           </mesh>
-          <mesh position={[0, -1.42, 0]}>
-            <boxGeometry args={[4.02, 0.24, 1.22]} />
-            <meshStandardMaterial
-              color="#f59e0b"
-              emissive="#d97706"
-              emissiveIntensity={0.22}
-              roughness={0.2}
-              transparent
-              opacity={cutawayMode ? 0.48 : 0.0}
-              depthWrite={false}
-            />
+          {/* External Sump Cooling Fins & 19mm Brass Sump Drain Plug */}
+          {[-0.22, 0, 0.22].map((fz, idx) => (
+            <mesh key={`sump-fin-${idx}`} position={[0.92, -1.56, -0.34 + fz]}>
+              <boxGeometry args={[1.65, 0.04, 0.035]} />
+              <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.35} />
+            </mesh>
+          ))}
+          <mesh position={[1.75, -1.53, -0.25]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.075, 0.075, 0.09, 6]} />
+            <meshStandardMaterial color="#d97706" metalness={0.85} roughness={0.25} />
           </mesh>
 
-          {/* Exterior Cooling/Rigidity Ribs (adds unmistakable block silhouette) */}
-          {[-1.1, 0, 1.1].map((rx, idx) => (
-            <mesh key={`rib-${idx}`} position={[rx, 0.22, 0.76]}>
-              <boxGeometry args={[0.08, 1.3, 0.06]} />
+          {/* Rich Amber 5W-40 Engine Oil Pool Visible in Sump Cutaway */}
+          {cutawayMode && (
+            <mesh position={[0.15, -1.34, 0.02]}>
+              <boxGeometry args={[3.95, 0.22, 0.56]} />
               <meshStandardMaterial
-                color="#94a3b8"
-                metalness={0.75}
-                roughness={0.35}
-                transparent={cutawayMode}
-                opacity={cutawayMode ? 0.4 : 0.95}
-                emissive={blockVis.emissive}
-                emissiveIntensity={blockVis.emissiveIntensity}
+                color="#d97706"
+                emissive="#b45309"
+                emissiveIntensity={0.24}
+                roughness={0.18}
+                transparent
+                opacity={0.72}
+                depthWrite={false}
+              />
+            </mesh>
+          )}
+
+          {/* Perimeter M6 / M8 Silver Hex Flange Bolts (Oil Pan & Valve Cover Rails) */}
+          {geometries.sumpBolts.map(([bx, by, bz], idx) => (
+            <mesh
+              key={`sump-bolt-${idx}`}
+              position={[bx, by, cutawayMode && bz > 0 ? -0.02 : bz]}
+            >
+              <cylinderGeometry args={[0.036, 0.036, 0.05, 6]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+            </mesh>
+          ))}
+          {geometries.coverBolts.map(([bx, by, bz], idx) => (
+            <mesh
+              key={`cover-bolt-${idx}`}
+              position={[bx, by, cutawayMode && bz > 0 ? -0.04 : bz]}
+            >
+              <cylinderGeometry args={[0.032, 0.032, 0.045, 6]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+            </mesh>
+          ))}
+
+          {/* Rear & Side Cast Structural Webbing Ribs */}
+          {[-1.65, -0.55, 0.55, 1.65].map((rx, idx) => (
+            <mesh key={`rear-rib-${idx}`} position={[rx, 0.25, -0.77]}>
+              <boxGeometry args={[0.09, 1.48, 0.06]} />
+              <meshStandardMaterial
+                color="#64748b"
+                metalness={0.72}
+                roughness={0.36}
               />
             </mesh>
           ))}
@@ -645,6 +786,22 @@ export default function BtsEngineAssembly() {
                 </group>
               );
             })}
+
+            {/* Front 6PK Ribbed Harmonic Damper Crank Pulley */}
+            <mesh
+              geometry={geometries.damperPulley}
+              position={[-2.62, 0, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+              castShadow
+            >
+              <meshStandardMaterial
+                color="#1e293b"
+                metalness={0.72}
+                roughness={0.35}
+                emissive={crankVis.emissive}
+                emissiveIntensity={crankVis.emissiveIntensity}
+              />
+            </mesh>
 
             {/* Rear Flywheel / 09G Flexplate & Ring Gear */}
             <group position={[2.42, 0, 0]}>
@@ -980,9 +1137,8 @@ export default function BtsEngineAssembly() {
                       <cylinderGeometry args={[0.02, 0.02, 0.44, 10]} />
                       <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
                     </mesh>
-                    <mesh position={[0, 0.12, 0]}>
-                      <cylinderGeometry args={[0.065, 0.065, 0.14, 12]} />
-                      <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.35} />
+                    <mesh position={[0, 0.12, 0]} geometry={geometries.valveSpring}>
+                      <meshStandardMaterial color="#334155" metalness={0.88} roughness={0.22} />
                     </mesh>
                     <mesh position={[0, -0.22, 0]}>
                       <cylinderGeometry args={[0.025, 0.1, 0.04, 14]} />
@@ -1006,9 +1162,8 @@ export default function BtsEngineAssembly() {
                       <cylinderGeometry args={[0.02, 0.02, 0.44, 10]} />
                       <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
                     </mesh>
-                    <mesh position={[0, 0.12, 0]}>
-                      <cylinderGeometry args={[0.065, 0.065, 0.14, 12]} />
-                      <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.35} />
+                    <mesh position={[0, 0.12, 0]} geometry={geometries.valveSpring}>
+                      <meshStandardMaterial color="#334155" metalness={0.88} roughness={0.22} />
                     </mesh>
                     <mesh position={[0, -0.22, 0]}>
                       <cylinderGeometry args={[0.025, 0.095, 0.04, 14]} />

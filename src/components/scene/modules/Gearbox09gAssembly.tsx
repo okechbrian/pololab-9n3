@@ -8,6 +8,7 @@ import { gearbox09gModule } from '@/data/modules/gearbox09g';
 import { usePoloStore } from '@/store/usePoloStore';
 import SelectablePart, { usePartVisualState } from '../SelectablePart';
 import { useStudioTextures } from '../proceduralTextures';
+import { generateCircleBoltRing, generateRectBoltRing } from '../cadLibrary';
 
 const CENTER_Y = 0.55;
 const Z_SUN = 18;
@@ -204,6 +205,9 @@ export default function Gearbox09gAssembly() {
       false,
     );
 
+    const bellBolts = generateCircleBoltRing(1.34, 9, -2.68, CENTER_Y, Math.PI * 0.45, Math.PI * 1.15);
+    const panBolts = generateRectBoltRing(1.96, 1.32, -0.36, 5, 3, true);
+
     return {
       tcShell,
       sunGear,
@@ -217,6 +221,8 @@ export default function Gearbox09gAssembly() {
       coolTube,
       fillHoseCurve,
       fillHoseTube,
+      bellBolts,
+      panBolts,
     };
   }, []);
 
@@ -417,117 +423,219 @@ export default function Gearbox09gAssembly() {
     }
   });
 
-  const caseOpacity = cutawayMode
-    ? caseVis.isSelected
-      ? 0.28
-      : 0.16
-    : caseVis.isDimmed
-      ? 0.65
-      : 0.93;
-  const caseTransparent = cutawayMode || caseVis.isDimmed;
+  const cutRimColor = '#c84324';
 
   return (
     <group position={[0, 0, 0]}>
-      {/* 1. CUTAWAY BELLHOUSING, CASE & OIL PAN */}
+      {/* 1. MUSEUM-GRADE OPAQUE OPEN-SECTION BELLHOUSING, CASE & CONTOURED OIL PAN */}
       <SelectablePart
         partId="bellhousing-case"
         explodedOffset={PARTS_MAP['bellhousing-case'].explodedOffset}
       >
         <group>
-          {/* Bellhousing Flare (-X side, bolts to 1.6L BTS) */}
+          {/* Opaque Open-Section Bellhousing Flare (-X side, bolts to 1.6L BTS) */}
           <mesh
             position={[-2.02, CENTER_Y, 0]}
             rotation={[0, 0, Math.PI / 2]}
             castShadow
+            receiveShadow
           >
-            <cylinderGeometry args={[0.96, 1.32, 1.36, 36, 1, true]} />
+            <cylinderGeometry
+              args={[
+                0.96,
+                1.32,
+                1.36,
+                36,
+                1,
+                true,
+                cutawayMode ? Math.PI * 0.55 : 0,
+                cutawayMode ? Math.PI * 1.12 : Math.PI * 2,
+              ]}
+            />
             <meshStandardMaterial
               color="#94a3b8"
-              metalness={0.72}
-              roughness={0.34}
+              metalness={0.7}
+              roughness={0.36}
               bumpMap={textures?.castAluminum}
-              bumpScale={0.012}
+              bumpScale={0.016}
               side={THREE.DoubleSide}
-              transparent={caseTransparent}
-              opacity={caseOpacity}
-              depthWrite={!cutawayMode}
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={22} />
           </mesh>
 
-          {/* Main Planetary Gearcase Barrel */}
+          {/* M10 Bellhousing Mounting Flange Collar + Silver Hex Bolts */}
+          <mesh
+            position={[-2.68, CENTER_Y, 0]}
+            rotation={[0, Math.PI / 2, 0]}
+            castShadow
+          >
+            <torusGeometry
+              args={[
+                1.33,
+                0.065,
+                10,
+                32,
+                cutawayMode ? Math.PI * 1.15 : Math.PI * 2,
+              ]}
+            />
+            <meshStandardMaterial
+              color="#cbd5e1"
+              metalness={0.76}
+              roughness={0.3}
+            />
+          </mesh>
+          {geometries.bellBolts.map(([bx, by, bz], idx) => (
+            <mesh
+              key={`bell-bolt-${idx}`}
+              position={[bx - 0.04, by, bz]}
+              rotation={[0, 0, Math.PI / 2]}
+            >
+              <cylinderGeometry args={[0.042, 0.042, 0.07, 6]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+            </mesh>
+          ))}
+
+          {/* Opaque Open-Section Main Planetary Gearcase Barrel */}
           <mesh
             position={[0.32, CENTER_Y, 0]}
             rotation={[0, 0, Math.PI / 2]}
             castShadow
+            receiveShadow
           >
-            <cylinderGeometry args={[0.92, 0.96, 3.32, 36, 1, true]} />
+            <cylinderGeometry
+              args={[
+                0.92,
+                0.96,
+                3.32,
+                36,
+                1,
+                true,
+                cutawayMode ? Math.PI * 0.55 : 0,
+                cutawayMode ? Math.PI * 1.12 : Math.PI * 2,
+              ]}
+            />
             <meshStandardMaterial
               color="#94a3b8"
-              metalness={0.72}
-              roughness={0.34}
+              metalness={0.7}
+              roughness={0.36}
               bumpMap={textures?.castAluminum}
-              bumpScale={0.012}
+              bumpScale={0.016}
               side={THREE.DoubleSide}
-              transparent={caseTransparent}
-              opacity={caseOpacity}
-              depthWrite={!cutawayMode}
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
-            <Edges color={inkColor} threshold={22} />
           </mesh>
 
-          {/* Rear End Cover Plate */}
+          {/* Vermilion Machined Section-Cut Edge Rails Along Sliced Housing */}
+          {cutawayMode && (
+            <>
+              <mesh position={[0.32, CENTER_Y + 0.93, 0.14]}>
+                <boxGeometry args={[3.32, 0.045, 0.045]} />
+                <meshStandardMaterial color={cutRimColor} roughness={0.4} />
+              </mesh>
+              <mesh position={[0.32, CENTER_Y - 0.84, 0.42]}>
+                <boxGeometry args={[3.32, 0.045, 0.045]} />
+                <meshStandardMaterial color={cutRimColor} roughness={0.4} />
+              </mesh>
+            </>
+          )}
+
+          {/* Rear Cast End Cover Plate (Solid Machined Cap) */}
           <mesh position={[2.02, CENTER_Y, 0]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.9, 0.9, 0.09, 32]} />
             <meshStandardMaterial
               color="#64748b"
               metalness={0.78}
               roughness={0.3}
-              transparent={caseTransparent}
-              opacity={cutawayMode ? (caseVis.isSelected ? 0.34 : 0.2) : 0.95}
-              depthWrite={!cutawayMode}
               emissive={caseVis.emissive}
               emissiveIntensity={caseVis.emissiveIntensity}
             />
           </mesh>
 
-          {/* Cast Stiffening Ribs */}
+          {/* Cast External Stiffening Ribs */}
           {[-0.85, 0.05, 0.95].map((rx, idx) => (
-            <mesh key={`case-rib-${idx}`} position={[rx, CENTER_Y + 0.94, 0]}>
-              <boxGeometry args={[0.09, 0.14, 1.0]} />
+            <mesh key={`case-rib-${idx}`} position={[rx, CENTER_Y + 0.94, -0.25]}>
+              <boxGeometry args={[0.09, 0.14, 0.72]} />
               <meshStandardMaterial
                 color="#cbd5e1"
                 metalness={0.75}
                 roughness={0.32}
-                transparent={cutawayMode}
-                opacity={cutawayMode ? 0.42 : 0.94}
                 emissive={caseVis.emissive}
                 emissiveIntensity={caseVis.emissiveIntensity}
               />
             </mesh>
           ))}
 
-          {/* Front/Lower Stamped Steel ATF Sump Pan */}
-          <mesh position={[0.25, -0.58, 0.38]} castShadow>
-            <boxGeometry args={[2.05, 0.45, 1.38]} />
-            <meshStandardMaterial
-              color="#0f172a"
-              metalness={0.48}
-              roughness={0.5}
-              bumpMap={textures?.stampedSteel}
-              bumpScale={0.01}
-              transparent={caseTransparent}
-              opacity={cutawayMode ? (caseVis.isSelected ? 0.36 : 0.2) : 0.96}
-              depthWrite={!cutawayMode}
-              emissive={caseVis.emissive}
-              emissiveIntensity={caseVis.emissiveIntensity}
-            />
-            <Edges color={inkColor} threshold={18} />
-          </mesh>
+          {/* Contoured Stamped Steel ATF Sump Pan (Open-Front in Cutaway — zero fog over red fluid & green standpipe!) */}
+          {cutawayMode ? (
+            <group>
+              {/* Solid Sump Bottom Floor */}
+              <mesh position={[0.25, -0.805, 0.38]} castShadow receiveShadow>
+                <boxGeometry args={[2.08, 0.04, 1.4]} />
+                <meshStandardMaterial
+                  color="#1e293b"
+                  metalness={0.55}
+                  roughness={0.44}
+                  bumpMap={textures?.stampedSteel}
+                  bumpScale={0.012}
+                />
+              </mesh>
+              {/* Solid Rear Sump Wall */}
+              <mesh position={[0.25, -0.58, -0.3]} castShadow>
+                <boxGeometry args={[2.08, 0.46, 0.04]} />
+                <meshStandardMaterial
+                  color="#1e293b"
+                  metalness={0.55}
+                  roughness={0.44}
+                />
+              </mesh>
+              {/* Solid Left & Right Sump Side Cheeks + Vermilion Cut Edge */}
+              {[-0.77, 1.27].map((sx, idx) => (
+                <group key={`sump-side-${idx}`} position={[sx, -0.58, 0.38]}>
+                  <mesh castShadow>
+                    <boxGeometry args={[0.045, 0.46, 1.4]} />
+                    <meshStandardMaterial
+                      color="#1e293b"
+                      metalness={0.55}
+                      roughness={0.44}
+                    />
+                  </mesh>
+                  <mesh position={[0, 0, 0.705]}>
+                    <boxGeometry args={[0.045, 0.46, 0.018]} />
+                    <meshStandardMaterial color={cutRimColor} roughness={0.42} />
+                  </mesh>
+                </group>
+              ))}
+              {/* Machined Bottom Front Cut Lip */}
+              <mesh position={[0.25, -0.805, 1.085]}>
+                <boxGeometry args={[2.08, 0.04, 0.018]} />
+                <meshStandardMaterial color={cutRimColor} roughness={0.42} />
+              </mesh>
+            </group>
+          ) : (
+            <mesh position={[0.25, -0.58, 0.38]} castShadow receiveShadow>
+              <boxGeometry args={[2.08, 0.46, 1.4]} />
+              <meshStandardMaterial
+                color="#1e293b"
+                metalness={0.55}
+                roughness={0.44}
+                bumpMap={textures?.stampedSteel}
+                bumpScale={0.012}
+                emissive={caseVis.emissive}
+                emissiveIntensity={caseVis.emissiveIntensity}
+              />
+              <Edges color={inkColor} threshold={24} />
+            </mesh>
+          )}
+
+          {/* 10mm Silver Perimeter Sump Pan Bolts */}
+          {geometries.panBolts.map(([bx, by, bz], idx) => (
+            <mesh key={`pan-bolt-${idx}`} position={[0.25 + bx, by, 0.38 + bz]}>
+              <cylinderGeometry args={[0.032, 0.032, 0.045, 6]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+            </mesh>
+          ))}
 
           {/* LIVE INTERACTIVE 09G ATF FLUID POOL INSIDE SUMP PAN */}
           <mesh
