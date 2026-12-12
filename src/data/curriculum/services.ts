@@ -14,6 +14,7 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
     kisekkaCounterName:
       'Original Toyota T-IV or Mobil 3309 (NEVER red Dexron II/III!)',
     hasInteractive3DSim: true,
+    simType: 'polo-09g',
     neverFillTraps: [
       {
         name: 'Bellhousing Flywheel Inspection Window ("Hole with visible moving gears")',
@@ -339,6 +340,16 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
     estimatedUgx: 'UGX 190,000 – 270,000 (4L Toyota Genuine CVT-FE)',
     fluidOrPartSpec: 'Toyota Genuine CVT Fluid FE (or TC on pre-2012 K310) — 3.5–4.0L',
     kisekkaCounterName: 'Toyota CVT Fluid FE tin (4L silver/blue tin — NEVER red ATF)',
+    hasInteractive3DSim: true,
+    simType: 'fielder-cvt',
+    neverFillTraps: [
+      {
+        name: 'Red Toyota Type T-IV / Dexron ATF Instead of CVT-FE',
+        looksLike: 'Standard red automatic transmission fluid sold at roadside stations.',
+        consequence:
+          'CVT push-belts require high metal-to-metal traction friction. Red ATF makes the 42-element steel belt slip & shudder at 30 km/h within 1 week!',
+      },
+    ],
     tools: [
       { name: '6mm Hex Bit & 24mm Fill Plug Socket', spec: '6mm bottom drain + inner plastic overflow tube; 24mm side fill plug' },
       { name: 'OBD-II / Techstream Scanner', spec: 'Monitor CVT Fluid Temp 35°C – 45°C (or OBD pins 4 & 13 check mode)' },
@@ -463,6 +474,8 @@ export const SERVICE_PROCEDURES: ServiceProcedure[] = [
     estimatedUgx: 'UGX 240,000 – 340,000 (5L Subaru CVTF-II + 1.4L 75W-90)',
     fluidOrPartSpec: 'Subaru Genuine CVTF-II (Green) + Separate 75W-90 GL-5 Front Diff',
     kisekkaCounterName: 'Subaru CVTF-II (Green) — Separate from 75W-90 front diff gear oil!',
+    hasInteractive3DSim: true,
+    simType: 'subaru-awd',
     neverFillTraps: [
       {
         name: 'Forward Torx T70 Front Differential Drain Plug',

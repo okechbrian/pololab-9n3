@@ -3,10 +3,12 @@
 import { create } from 'zustand';
 import { getVehicleById } from '@/data/vehicles';
 import type {
+  FielderCvtSimState,
   GearboxSimState,
   ModuleId,
   PricingModalTab,
   RightPanelTab,
+  SubaruPlugSimState,
   ThemeMode,
   UgandaLicense,
 } from '@/types/polo';
@@ -25,6 +27,24 @@ export const DEFAULT_GEARBOX_SIM: GearboxSimState = {
   selectedFluid: 'jws3309',
   fluidLiters: 3.1,
   fluidFreshness: 'old',
+};
+
+export const DEFAULT_FIELDER_CVT_SIM: FielderCvtSimState = {
+  sideFillPlugOpen: false,
+  bottomDrainOpen: false,
+  overflowTubeIn: true,
+  engineRunning: false,
+  cvtTempC: 28,
+  selectedFluid: 'cvt-fe',
+  fluidLiters: 3.4,
+  fluidFreshness: 'old',
+};
+
+export const DEFAULT_SUBARU_PLUG_SIM: SubaruPlugSimState = {
+  activeDrainPlug: 'none',
+  sideFillOpen: false,
+  cvtTempC: 38,
+  selectedFluid: 'cvtf-ii',
 };
 
 /**
@@ -63,6 +83,8 @@ interface PoloState {
   ugandaLicense: UgandaLicense | null;
   quizScores: Partial<Record<ModuleId, { score: number; total: number }>>;
   gearboxSim: GearboxSimState;
+  fielderCvtSim: FielderCvtSimState;
+  subaruPlugSim: SubaruPlugSimState;
   activeServiceStep: number;
   cameraResetTick: number;
   cameraZoomTick: number;
@@ -99,6 +121,10 @@ interface PoloState {
   recordQuizScore: (moduleId: ModuleId, score: number, total: number) => void;
   updateGearboxSim: (patch: Partial<GearboxSimState>) => void;
   resetGearboxSim: () => void;
+  updateFielderCvtSim: (patch: Partial<FielderCvtSimState>) => void;
+  resetFielderCvtSim: () => void;
+  updateSubaruPlugSim: (patch: Partial<SubaruPlugSimState>) => void;
+  resetSubaruPlugSim: () => void;
   setActiveServiceStep: (step: number) => void;
   launchServiceGuide: (vehicleId: string, moduleId: ModuleId) => void;
   hydratePersistedState: () => void;
@@ -133,6 +159,8 @@ export const usePoloStore = create<PoloState>((set) => ({
   ugandaLicense: null,
   quizScores: {},
   gearboxSim: DEFAULT_GEARBOX_SIM,
+  fielderCvtSim: DEFAULT_FIELDER_CVT_SIM,
+  subaruPlugSim: DEFAULT_SUBARU_PLUG_SIM,
   activeServiceStep: 0,
   cameraResetTick: 0,
   cameraZoomTick: 0,
@@ -297,6 +325,28 @@ export const usePoloStore = create<PoloState>((set) => ({
   resetGearboxSim: () =>
     set({
       gearboxSim: DEFAULT_GEARBOX_SIM,
+      activeServiceStep: 0,
+    }),
+
+  updateFielderCvtSim: (patch) =>
+    set((state) => ({
+      fielderCvtSim: { ...state.fielderCvtSim, ...patch },
+    })),
+
+  resetFielderCvtSim: () =>
+    set({
+      fielderCvtSim: DEFAULT_FIELDER_CVT_SIM,
+      activeServiceStep: 0,
+    }),
+
+  updateSubaruPlugSim: (patch) =>
+    set((state) => ({
+      subaruPlugSim: { ...state.subaruPlugSim, ...patch },
+    })),
+
+  resetSubaruPlugSim: () =>
+    set({
+      subaruPlugSim: DEFAULT_SUBARU_PLUG_SIM,
       activeServiceStep: 0,
     }),
 

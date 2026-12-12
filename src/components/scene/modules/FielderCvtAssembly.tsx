@@ -34,6 +34,8 @@ export default function FielderCvtAssembly() {
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
   const theme = usePoloStore((s) => s.theme);
+  const fielderCvtSim = usePoloStore((s) => s.fielderCvtSim);
+  const rightTab = usePoloStore((s) => s.rightTab);
   const edgeColor = theme === 'light' ? '#1e293b' : '#38bdf8';
   const textures = useStudioTextures();
 
@@ -48,6 +50,14 @@ export default function FielderCvtAssembly() {
   const secondaryMovableRef = useRef<THREE.Mesh>(null);
   const beltRefs = useRef<(THREE.Mesh | null)[]>([]);
   const fluidRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const cvtFluidPoolRef = useRef<THREE.Mesh>(null);
+  const cvtTubeRef = useRef<THREE.Group>(null);
+  const cvtDrainPlugRef = useRef<THREE.Group>(null);
+  const cvtDripRef = useRef<THREE.InstancedMesh>(null);
+  const cvtSideFlowRef = useRef<THREE.InstancedMesh>(null);
+  const cvtPoolHRef = useRef(0.28);
+  const cvtSimTimeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const tcState = usePartVisualState('cvt-torque-converter');
   const priState = usePartVisualState('cvt-primary-pulley');
@@ -72,8 +82,15 @@ export default function FielderCvtAssembly() {
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (isPlaying) {
-      phaseRef.current += dt * speed * 3.2;
+    cvtSimTimeRef.current += dt;
+    const isService = rightTab === 'service';
+    const effectivePlay = isService ? fielderCvtSim.engineRunning : isPlaying;
+    if (effectivePlay) {
+      const slipJitter =
+        isService && fielderCvtSim.selectedFluid === 'red-atf'
+          ? 1 + 0.35 * Math.sin(cvtSimTimeRef.current * 28)
+          : 1;
+      phaseRef.current += dt * speed * 3.2 * slipJitter;
       ratioTimeRef.current += dt * speed * 0.55;
     }
 
@@ -160,6 +177,82 @@ export default function FielderCvtAssembly() {
       const u = (((i / FLUID_DROPS) + phaseRef.current * 0.05) % 1 + 1) % 1;
       coolerCurve.getPointAt(u, fluidPt);
       drop.position.copy(fluidPt);
+    }
+
+    // Interactive Fielder Super CVT-i Sump Fluid, 6mm Overflow Tube, Drain Plug & 24mm Side Fill
+    const thermalExp = ((fielderCvtSim.cvtTempC - 25) / 50) * 0.055;
+    const offDrainBack = fielderCvtSim.engineRunning ? 0 : 0.06;
+    const targetH = Math.min(
+      0.42,
+      Math.max(0.02, (fielderCvtSim.fluidLiters / 4.2) * 0.34 + thermalExp + offDrainBack),
+    );
+    cvtPoolHRef.current = THREE.MathUtils.lerp(
+      cvtPoolHRef.current,
+      targetH,
+      Math.min(1, dt * 6),
+    );
+    if (cvtFluidPoolRef.current) {
+      cvtFluidPoolRef.current.scale.y = cvtPoolHRef.current;
+      cvtFluidPoolRef.current.position.y = -0.99 + cvtPoolHRef.current * 0.5;
+    }
+    if (cvtTubeRef.current) {
+      const ty = fielderCvtSim.overflowTubeIn ? -0.87 : -1.42;
+      cvtTubeRef.current.position.y = THREE.MathUtils.lerp(
+        cvtTubeRef.current.position.y,
+        ty,
+        Math.min(1, dt * 7),
+      );
+    }
+    if (cvtDrainPlugRef.current) {
+      const ty = fielderCvtSim.bottomDrainOpen ? -1.48 : -1.03;
+      const tx = fielderCvtSim.bottomDrainOpen ? 0.84 : 0.52;
+      cvtDrainPlugRef.current.position.y = THREE.MathUtils.lerp(
+        cvtDrainPlugRef.current.position.y,
+        ty,
+        Math.min(1, dt * 8),
+      );
+      cvtDrainPlugRef.current.position.x = THREE.MathUtils.lerp(
+        cvtDrainPlugRef.current.position.x,
+        tx,
+        Math.min(1, dt * 8),
+      );
+    }
+    const outletH = fielderCvtSim.overflowTubeIn ? 0.24 : 0.03;
+    const isDraining =
+      fielderCvtSim.bottomDrainOpen && cvtPoolHRef.current > outletH - 0.01;
+    if (cvtDripRef.current) {
+      for (let i = 0; i < 10; i++) {
+        if (!isDraining) {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.001);
+        } else {
+          const u = (i / 10 + cvtSimTimeRef.current * 1.4) % 1;
+          dummy.position.set(0.52, -1.06 - u * 0.72, 0.45);
+          dummy.scale.set(
+            fielderCvtSim.overflowTubeIn ? 0.8 : 1.35,
+            1.25,
+            fielderCvtSim.overflowTubeIn ? 0.8 : 1.35,
+          );
+        }
+        dummy.updateMatrix();
+        cvtDripRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      cvtDripRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (cvtSideFlowRef.current) {
+      for (let i = 0; i < 8; i++) {
+        if (!fielderCvtSim.sideFillPlugOpen) {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.001);
+        } else {
+          const u = (i / 8 + cvtSimTimeRef.current * 1.2) % 1;
+          dummy.position.set(-2.15 + u * 0.45, 0.15 - u * 0.32, 0.45);
+          dummy.scale.setScalar(0.95);
+        }
+        dummy.updateMatrix();
+        cvtSideFlowRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      cvtSideFlowRef.current.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -375,6 +468,100 @@ export default function FielderCvtAssembly() {
           </mesh>
         ))}
       </SelectablePart>
+
+      {/* INTERACTIVE 3D SUPER CVT-i SUMP FLUID, 6mm OVERFLOW TUBE & 24mm SIDE FILL PORT */}
+      <mesh
+        ref={cvtFluidPoolRef}
+        position={[0.15, -0.84, 0]}
+        scale={[1, 0.28, 1]}
+      >
+        <boxGeometry args={[3.72, 1.0, 1.38]} />
+        <meshStandardMaterial
+          color={
+            fielderCvtSim.fluidFreshness === 'old'
+              ? '#6b3a1e'
+              : fielderCvtSim.selectedFluid === 'red-atf'
+                ? '#f59e0b'
+                : '#e11d48'
+          }
+          roughness={0.2}
+          transparent
+          opacity={0.58}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* 6mm Internal Green Overflow Level Tube */}
+      <group ref={cvtTubeRef} position={[0.52, -0.87, 0.45]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.046, 0.046, 0.24, 16]} />
+          <meshStandardMaterial
+            color="#10b981"
+            roughness={0.35}
+            emissive="#059669"
+            emissiveIntensity={rightTab === 'service' ? 0.4 : 0.12}
+          />
+          <Edges color={edgeColor} threshold={20} />
+        </mesh>
+      </group>
+
+      {/* 6mm Bottom Drain Plug */}
+      <group ref={cvtDrainPlugRef} position={[0.52, -1.03, 0.45]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.075, 0.075, 0.045, 6]} />
+          <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.28} />
+          <Edges color={edgeColor} threshold={20} />
+        </mesh>
+      </group>
+
+      {/* 24mm Side Fill Port ("FE") + Cyan Gravity Funnel */}
+      <group position={[-1.88, -0.15, 0.45]}>
+        <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.085, 0.085, 0.14, 6]} />
+          <meshStandardMaterial
+            color="#0ea5e9"
+            metalness={0.5}
+            roughness={0.3}
+            emissive="#0284c7"
+            emissiveIntensity={fielderCvtSim.sideFillPlugOpen ? 0.6 : 0.18}
+          />
+          <Edges color={edgeColor} threshold={20} />
+        </mesh>
+        {fielderCvtSim.sideFillPlugOpen && (
+          <mesh position={[-0.26, 0.22, 0]} rotation={[0, 0, -0.55]}>
+            <coneGeometry args={[0.18, 0.28, 16, 1, true]} />
+            <meshStandardMaterial
+              color="#38bdf8"
+              side={THREE.DoubleSide}
+              transparent
+              opacity={0.74}
+            />
+            <Edges color={edgeColor} threshold={20} />
+          </mesh>
+        )}
+      </group>
+
+      <instancedMesh ref={cvtDripRef} args={[undefined, undefined, 10]}>
+        <sphereGeometry args={[0.028, 8, 8]} />
+        <meshBasicMaterial
+          color={
+            fielderCvtSim.fluidFreshness === 'old'
+              ? '#78350f'
+              : fielderCvtSim.selectedFluid === 'red-atf'
+                ? '#f59e0b'
+                : '#f43f5e'
+          }
+        />
+      </instancedMesh>
+
+      <instancedMesh ref={cvtSideFlowRef} args={[undefined, undefined, 8]}>
+        <sphereGeometry args={[0.026, 8, 8]} />
+        <meshBasicMaterial
+          color={
+            fielderCvtSim.selectedFluid === 'red-atf' ? '#f59e0b' : '#fb7185'
+          }
+        />
+      </instancedMesh>
     </group>
   );
 }

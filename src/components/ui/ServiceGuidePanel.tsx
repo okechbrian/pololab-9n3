@@ -21,7 +21,139 @@ import {
 } from '@/data/curriculum/services';
 import { getVehicleById } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
-import type { GearboxSimState, ServiceProcedure } from '@/types/polo';
+import type {
+  FielderCvtSimState,
+  GearboxSimState,
+  ServiceProcedure,
+  SubaruPlugSimState,
+} from '@/types/polo';
+
+function evaluateFielderVerdict(sim: FielderCvtSimState): {
+  tone: 'success' | 'warn' | 'danger' | 'info';
+  title: string;
+  detail: string;
+} {
+  if (sim.selectedFluid === 'red-atf') {
+    return {
+      tone: 'danger',
+      title: 'FATAL FLUID MISTAKE: Red ATF Poured Into Super CVT-i!',
+      detail:
+        'Look at the 3D steel belt jittering! Red ATF/Dexron destroys pulley clamping traction — causes violent 30 km/h shudder and scores the conical sheaves. Switch to Toyota Genuine CVT-FE!',
+    };
+  }
+  if (sim.sideFillPlugOpen && !sim.overflowTubeIn && sim.bottomDrainOpen) {
+    return {
+      tone: 'danger',
+      title: 'MISTAKE: Filling Without 6mm Green Overflow Tube Installed!',
+      detail:
+        'New CVT-FE is pouring straight out the bottom pan! Screw the internal 6mm plastic overflow tube back in hand-snug first.',
+    };
+  }
+  if (
+    sim.bottomDrainOpen &&
+    sim.overflowTubeIn &&
+    !sim.engineRunning &&
+    sim.fluidFreshness === 'fresh'
+  ) {
+    return {
+      tone: 'danger',
+      title: 'MISTAKE: Level-Check With Engine OFF!',
+      detail:
+        'Start the 1NZ-FE engine in Park before opening the 6mm bottom plug — checking engine-off drains too much CVT-FE!',
+    };
+  }
+  if (sim.bottomDrainOpen && sim.overflowTubeIn && sim.engineRunning) {
+    if (sim.cvtTempC > 45) {
+      return {
+        tone: 'warn',
+        title: `TOO HOT (${sim.cvtTempC}°C) — Cool to 35°C–45°C`,
+        detail:
+          'Expanded CVT-FE overflows early above 45°C and underfills the gearbox.',
+      };
+    }
+    if (sim.cvtTempC < 35) {
+      return {
+        tone: 'warn',
+        title: `TOO COLD (${sim.cvtTempC}°C) — Warm to 35°C–45°C`,
+        detail:
+          'Let the 1NZ-FE idle in Park until CVT Fluid Temp reaches 35°C–45°C.',
+      };
+    }
+    return {
+      tone: 'success',
+      title: `PERFECT CVT-FE LEVEL WINDOW (${sim.cvtTempC}°C · Engine Idling in P)`,
+      detail:
+        'Excess genuine CVT-FE trickles down the 6mm overflow tube until it slows to a thin stream. Torque drain plug to 40 Nm BEFORE turning engine off!',
+    };
+  }
+  if (sim.sideFillPlugOpen) {
+    return {
+      tone: 'info',
+      title: '24mm Side Fill Port ("FE") Open — Gravity Funnel Filling',
+      detail:
+        'Pour 3.8–4.0L of genuine Toyota CVT-FE through the 24mm side fill plug behind the left front wheel liner, then close and warm engine to 35–45°C.',
+    };
+  }
+  return {
+    tone: 'info',
+    title: 'Fielder K311/K313 Super CVT-i 3D Workbench Ready',
+    detail:
+      'Toggle the 24mm Side Fill Funnel, 6mm Overflow Tube, Engine ON/OFF, or test what happens if a roadside shop pours cheap Red ATF!',
+  };
+}
+
+function evaluateSubaruVerdict(sim: SubaruPlugSimState): {
+  tone: 'success' | 'warn' | 'danger' | 'info';
+  title: string;
+  detail: string;
+} {
+  if (sim.activeDrainPlug === 'diff-t70') {
+    return {
+      tone: 'danger',
+      title: 'STOP!! YOU DRAINED THE TORX T70 FRONT DIFFERENTIAL (75W-90)!',
+      detail:
+        'Look at the pulsing RED forward plug on the 3D drivetrain! That gold oil is 75W-90 GL-5 hypoid gear oil from the separate front diff — NOT CVT fluid! Refill the front diff with 1.4L 75W-90 immediately before driving 1 meter!',
+    };
+  }
+  if (sim.selectedFluid === 'red-atf') {
+    return {
+      tone: 'danger',
+      title: 'WRONG FLUID: Red ATF Destroys Lineartronic Pull-Chain!',
+      detail:
+        'Subaru TR580/TR690 Lineartronic CVTs strictly require green Subaru Genuine CVTF-II — red ATF causes chain slip and lock-up solenoid P2764 errors!',
+    };
+  }
+  if (sim.activeDrainPlug === 'cvt-8mm') {
+    return {
+      tone: 'success',
+      title: 'CORRECT PLUG: Rear 8mm Hex Lineartronic CVT Sump Draining (~4.8L)',
+      detail:
+        'Green CVTF-II draining cleanly from the rear black CVT sump pan while the forward 75W-90 front differential stays untouched!',
+    };
+  }
+  if (sim.sideFillOpen) {
+    if (sim.cvtTempC >= 35 && sim.cvtTempC <= 45) {
+      return {
+        tone: 'success',
+        title: `PERFECT SIDE FILL WINDOW (${sim.cvtTempC}°C · Green CVTF-II)`,
+        detail:
+          'Engine idling in Park at 35°C–45°C: pump green Subaru CVTF-II into the cyan 8mm side fill port until it drips steadily, then torque to 34 Nm.',
+      };
+    }
+    return {
+      tone: 'warn',
+      title: `Side Fill Open — Adjust CVT Temp to 35°C–45°C (Currently ${sim.cvtTempC}°C)`,
+      detail:
+        'Verify 35°C–45°C on OBD scanner while idling in Park before closing the 8mm side fill plug.',
+    };
+  }
+  return {
+    tone: 'info',
+    title: 'Subaru Lineartronic Plug Safety Trainer',
+    detail:
+      'Practice distinguishing the RED forward Torx T70 Front Diff plug from the GREEN rear 8mm CVT sump plug in 3D before going under a Forester!',
+  };
+}
 
 function evaluate09gVerdict(sim: GearboxSimState): {
   tone: 'success' | 'warn' | 'danger' | 'info';
@@ -115,10 +247,16 @@ export default function ServiceGuidePanel() {
   const activeVehicleId = usePoloStore((s) => s.activeVehicleId);
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
   const gearboxSim = usePoloStore((s) => s.gearboxSim);
+  const fielderCvtSim = usePoloStore((s) => s.fielderCvtSim);
+  const subaruPlugSim = usePoloStore((s) => s.subaruPlugSim);
   const activeServiceStep = usePoloStore((s) => s.activeServiceStep);
 
   const updateGearboxSim = usePoloStore((s) => s.updateGearboxSim);
   const resetGearboxSim = usePoloStore((s) => s.resetGearboxSim);
+  const updateFielderCvtSim = usePoloStore((s) => s.updateFielderCvtSim);
+  const resetFielderCvtSim = usePoloStore((s) => s.resetFielderCvtSim);
+  const updateSubaruPlugSim = usePoloStore((s) => s.updateSubaruPlugSim);
+  const resetSubaruPlugSim = usePoloStore((s) => s.resetSubaruPlugSim);
   const setActiveServiceStep = usePoloStore((s) => s.setActiveServiceStep);
   const launchServiceGuide = usePoloStore((s) => s.launchServiceGuide);
   const selectPart = usePoloStore((s) => s.selectPart);
@@ -252,9 +390,13 @@ export default function ServiceGuidePanel() {
     );
   }
 
-  const verdict = procedure.hasInteractive3DSim
-    ? evaluate09gVerdict(gearboxSim)
-    : null;
+  const simKind = procedure.simType ?? (procedure.hasInteractive3DSim ? 'polo-09g' : undefined);
+  const verdict =
+    simKind === 'polo-09g' ? evaluate09gVerdict(gearboxSim) : null;
+  const fielderVerdict =
+    simKind === 'fielder-cvt' ? evaluateFielderVerdict(fielderCvtSim) : null;
+  const subaruVerdict =
+    simKind === 'subaru-awd' ? evaluateSubaruVerdict(subaruPlugSim) : null;
 
   const activateStep = (idx: number) => {
     const stepObj = procedure.steps[idx];
@@ -433,7 +575,7 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* Interactive 3D 09G Mistake Simulator */}
-      {procedure.hasInteractive3DSim && verdict && (
+      {simKind === 'polo-09g' && verdict && (
         <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--ink-primary)]">
@@ -641,6 +783,274 @@ export default function ServiceGuidePanel() {
               <span>{verdict.title}</span>
             </div>
             <p className="mt-1 opacity-95">{verdict.detail}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive 3D Toyota Fielder Super CVT-i Simulator */}
+      {simKind === 'fielder-cvt' && fielderVerdict && (
+        <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--ink-primary)]">
+              3D Super CVT-i Fluid &amp; Mistake Simulator
+            </span>
+            <button
+              type="button"
+              onClick={resetFielderCvtSim}
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--border-card)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              <RotateCcw className="h-2.5 w-2.5" />
+              Reset
+            </button>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({
+                  sideFillPlugOpen: !fielderCvtSim.sideFillPlugOpen,
+                  fluidFreshness: 'fresh',
+                  fluidLiters: !fielderCvtSim.sideFillPlugOpen ? 3.9 : fielderCvtSim.fluidLiters,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                fielderCvtSim.sideFillPlugOpen
+                  ? 'border-sky-500 bg-sky-600 text-white'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              24mm Side Fill: {fielderCvtSim.sideFillPlugOpen ? 'FILLING' : 'Closed'}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({
+                  bottomDrainOpen: !fielderCvtSim.bottomDrainOpen,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                fielderCvtSim.bottomDrainOpen
+                  ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              6mm Drain: {fielderCvtSim.bottomDrainOpen ? 'OPEN' : 'Closed'}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({
+                  overflowTubeIn: !fielderCvtSim.overflowTubeIn,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                fielderCvtSim.overflowTubeIn
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                  : 'border-rose-500/60 bg-rose-500/15 text-rose-800 dark:text-rose-300'
+              }`}
+            >
+              6mm Tube: {fielderCvtSim.overflowTubeIn ? 'IN' : 'REMOVED'}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({
+                  engineRunning: !fielderCvtSim.engineRunning,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                fielderCvtSim.engineRunning
+                  ? 'border-emerald-500 bg-emerald-600 text-white'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              1NZ Engine: {fielderCvtSim.engineRunning ? 'IDLING (P)' : 'OFF'}
+            </button>
+          </div>
+
+          <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px]">
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({ selectedFluid: 'cvt-fe', fluidFreshness: 'fresh' })
+              }
+              className={`rounded-lg border px-2 py-1 font-bold transition cursor-pointer ${
+                fielderCvtSim.selectedFluid === 'cvt-fe'
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-muted)]'
+              }`}
+            >
+              ✓ Toyota CVT-FE
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateFielderCvtSim({
+                  selectedFluid: 'red-atf',
+                  fluidFreshness: 'fresh',
+                  engineRunning: true,
+                })
+              }
+              className={`rounded-lg border px-2 py-1 font-bold transition cursor-pointer ${
+                fielderCvtSim.selectedFluid === 'red-atf'
+                  ? 'border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-300'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-muted)]'
+              }`}
+            >
+              ✗ Test Wrong Red ATF
+            </button>
+          </div>
+
+          <div className="mt-2.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="flex items-center gap-1 font-semibold text-[var(--ink-secondary)]">
+                <Flame className="h-3 w-3 text-amber-500" />
+                CVT Fluid Temp (Target 35–45°C)
+              </span>
+              <span className="font-mono font-bold text-[var(--accent-primary)]">
+                {fielderCvtSim.cvtTempC}°C
+              </span>
+            </div>
+            <input
+              type="range"
+              min={20}
+              max={75}
+              step={1}
+              value={fielderCvtSim.cvtTempC}
+              onChange={(e) =>
+                updateFielderCvtSim({ cvtTempC: Number(e.target.value) })
+              }
+              aria-label="Simulated Fielder CVT Temperature"
+              className="studio-range mt-1.5 w-full"
+            />
+          </div>
+
+          <div
+            className={`mt-2.5 rounded-lg border p-2.5 text-[11px] leading-relaxed ${
+              fielderVerdict.tone === 'danger'
+                ? 'border-rose-500/50 bg-rose-500/15 text-rose-900 dark:text-rose-200'
+                : fielderVerdict.tone === 'warn'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                  : fielderVerdict.tone === 'success'
+                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+            }`}
+          >
+            <div className="font-bold">{fielderVerdict.title}</div>
+            <p className="mt-1 opacity-95">{fielderVerdict.detail}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive 3D Subaru T70 Front Diff vs 8mm CVT Plug Trainer */}
+      {simKind === 'subaru-awd' && subaruVerdict && (
+        <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--ink-primary)]">
+              3D Subaru T70 Diff vs. 8mm CVT Plug Trainer
+            </span>
+            <button
+              type="button"
+              onClick={resetSubaruPlugSim}
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--border-card)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              <RotateCcw className="h-2.5 w-2.5" />
+              Reset
+            </button>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() =>
+                updateSubaruPlugSim({
+                  activeDrainPlug:
+                    subaruPlugSim.activeDrainPlug === 'cvt-8mm'
+                      ? 'none'
+                      : 'cvt-8mm',
+                  sideFillOpen: false,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                subaruPlugSim.activeDrainPlug === 'cvt-8mm'
+                  ? 'border-emerald-500 bg-emerald-600 text-white'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              ✓ Green 8mm CVT Plug
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSubaruPlugSim({
+                  activeDrainPlug:
+                    subaruPlugSim.activeDrainPlug === 'diff-t70'
+                      ? 'none'
+                      : 'diff-t70',
+                  sideFillOpen: false,
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                subaruPlugSim.activeDrainPlug === 'diff-t70'
+                  ? 'border-rose-500 bg-rose-600 text-white'
+                  : 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+              }`}
+            >
+              ✗ Red T70 Front Diff
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSubaruPlugSim({
+                  sideFillOpen: !subaruPlugSim.sideFillOpen,
+                  activeDrainPlug: 'none',
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                subaruPlugSim.sideFillOpen
+                  ? 'border-sky-500 bg-sky-600 text-white'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              Cyan 8mm Side Fill: {subaruPlugSim.sideFillOpen ? 'ON' : 'Closed'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateSubaruPlugSim({
+                  selectedFluid:
+                    subaruPlugSim.selectedFluid === 'cvtf-ii'
+                      ? 'red-atf'
+                      : 'cvtf-ii',
+                })
+              }
+              className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
+                subaruPlugSim.selectedFluid === 'cvtf-ii'
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                  : 'border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-300'
+              }`}
+            >
+              Fluid: {subaruPlugSim.selectedFluid === 'cvtf-ii' ? 'CVTF-II ✓' : 'Red ATF ✗'}
+            </button>
+          </div>
+
+          <div
+            className={`mt-2.5 rounded-lg border p-2.5 text-[11px] leading-relaxed ${
+              subaruVerdict.tone === 'danger'
+                ? 'border-rose-500/50 bg-rose-500/15 text-rose-900 dark:text-rose-200'
+                : subaruVerdict.tone === 'warn'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                  : subaruVerdict.tone === 'success'
+                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-secondary)]'
+            }`}
+          >
+            <div className="font-bold">{subaruVerdict.title}</div>
+            <p className="mt-1 opacity-95">{subaruVerdict.detail}</p>
           </div>
         </div>
       )}

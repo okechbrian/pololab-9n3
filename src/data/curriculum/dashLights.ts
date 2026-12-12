@@ -1012,6 +1012,739 @@ export const DASH_WARNING_LIGHTS: DashWarningLight[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // ADDITIONAL TOYOTA FIELDER / VITZ / PROBOX WARNING LIGHTS (3 MORE -> 4 TOTAL)
+  // =========================================================================
+  {
+    id: 'fielder-ps-eps',
+    vehicleId: 'toyota-corolla-fielder',
+    code: 'P/S',
+    name: 'Dry Electric Power Steering (P/S) Warning Light',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'The dry electric steering column motor ECU logged a torque-sensor zero-point mismatch, low 12V charging voltage, or EPS motor overheat. Note: Fielder/Vitz has NO power steering fluid!',
+    canDriveNote:
+      'Mechanical steering remains safe, just very heavy at low speeds. Never let a roadside mechanic look for a "power steering fluid tank" on a dry EPS Fielder.',
+    symptoms: [
+      'Pulls to one side + P/S light after alignment',
+      'Rattles under steering wheel over murram',
+      'Heavy steering right after weak battery jump',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Missed Torque Sensor Zero-Point Calibration After Wheel Alignment',
+        symptomTags: ['Pulls to one side + P/S light after alignment'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Ask if rack ends, tie rods, or steering alignment were just done without resetting the EPS computer.',
+        fix: 'Connect Techstream / Autel scanner with wheels dead straight and run EPS Torque Sensor Zero-Point Calibration.',
+        obdCodes: ['C1515', 'C1525'],
+        estimatedUgx: 'UGX 30,000 – 50,000 (Scanner calibration)',
+        targetModuleId: 'fielder-rhd-eps',
+        targetPartId: 'eps-column-motor',
+      },
+      {
+        rank: 2,
+        title: 'Worn Polyurethane EPS Motor Damper Coupling Star',
+        symptomTags: ['Rattles under steering wheel over murram'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Wiggle the steering wheel left/right rapidly with engine off — a loose marble/clacking sound directly behind the speedometer confirms a crushed plastic damper star.',
+        fix: 'Drop column, replace the cheap polyurethane EPS damper coupling star, and re-calibrate zero point.',
+        obdCodes: ['Mechanical column rattle'],
+        estimatedUgx: 'UGX 50,000 – 120,000',
+        targetModuleId: 'fielder-rhd-eps',
+        targetPartId: 'eps-column-motor',
+      },
+      {
+        rank: 3,
+        title: 'Weak 12V Alternator Voltage Drop Under Full-Lock Steering',
+        symptomTags: ['Heavy steering right after weak battery jump'],
+        likelihood: 'Common',
+        diyTest:
+          'Measure battery voltage at idle (must be 13.8–14.3V). EPS shuts off automatically below 10.5V to protect the ECU.',
+        fix: 'Clean battery clamps, check 50A EPS main fuse, and service alternator brushes if below 13.4V.',
+        obdCodes: ['C1554', 'C1555'],
+        estimatedUgx: 'UGX 30,000 – 180,000',
+        targetModuleId: 'fielder-rhd-eps',
+        targetPartId: 'eps-dry-rack',
+      },
+    ],
+  },
+  {
+    id: 'fielder-coolant-blue-red',
+    vehicleId: 'toyota-corolla-fielder',
+    code: 'TEMP',
+    name: 'Coolant Thermometer (Normal Blue Cold vs. Red Overheat)',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'BLUE thermometer on cold morning start is 100% NORMAL (engine warming up — turns off at ~55°C). FLASHING or SOLID RED thermometer means the 1NZ-FE is overheating (>112°C)!',
+    canDriveNote:
+      'BLUE = drive gently until it turns off. RED = PULL OVER AND SHUT OFF ENGINE IMMEDIATELY to avoid warping the aluminum 1NZ-FE head!',
+    symptoms: [
+      'Blue light stays on for 2–3 mins every morning',
+      'Red light flashes in Kampala traffic jam',
+      'Pink coolant leaking at front radiator neck',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Normal Cold-Engine Warmup Lamp (BLUE Light Only)',
+        symptomTags: ['Blue light stays on for 2–3 mins every morning'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Confirm the icon is BLUE (not red) and switches off within 3–5 minutes of gentle driving. If it stays blue for 20+ minutes on highway, the thermostat is stuck OPEN.',
+        fix: 'No repair needed if it extinguishes in 3–5 mins! If stuck blue permanently, replace 82°C OEM thermostat.',
+        obdCodes: ['P0128 (only if stuck blue)'],
+        estimatedUgx: 'UGX 0 (Normal) – 95,000 (Thermostat)',
+        targetModuleId: 'fielder-1nz-engine',
+        targetPartId: 'nz-block',
+      },
+      {
+        rank: 2,
+        title: 'Dead Electric Radiator Fan Motor or Stuck Thermostat (RED Light)',
+        symptomTags: ['Red light flashes in Kampala traffic jam'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Switch A/C ON at idle — the radiator cooling fan MUST spin immediately. If silent, tap the fan motor or check the 30A RDI FAN relay.',
+        fix: 'Replace worn electric fan motor brushes/assembly or fit genuine Toyota 82°C thermostat and pink SLLC coolant.',
+        obdCodes: ['P0118', 'Overheat'],
+        estimatedUgx: 'UGX 140,000 – 280,000',
+        targetModuleId: 'fielder-1nz-engine',
+        targetPartId: 'nz-block',
+      },
+      {
+        rank: 3,
+        title: 'Cracked Plastic Radiator Top Tank or Leaking Water Pump',
+        symptomTags: ['Pink coolant leaking at front radiator neck'],
+        likelihood: 'Common',
+        diyTest:
+          'Look for dry pink crusty trails around the water pump weep hole (belt side) or plastic radiator top seam.',
+        fix: 'Replace radiator or Aisin water pump and bleed 50/50 Toyota Super Long Life Pink coolant (never borehole water!).',
+        obdCodes: ['Visual leak / pressure test'],
+        estimatedUgx: 'UGX 180,000 – 380,000',
+        targetModuleId: 'fielder-1nz-engine',
+        targetPartId: 'nz-timing-chain',
+      },
+    ],
+  },
+  {
+    id: 'fielder-oil-abs',
+    vehicleId: 'toyota-corolla-fielder',
+    code: 'OIL / ABS',
+    name: 'Red Oil Can & Amber ABS / Brake (!) Lights',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'Red Oil Can = critically low oil pressure (stop immediately!). Amber ABS alone = wheel speed sensor or hub tone ring damaged by Kampala murram potholes.',
+    canDriveNote:
+      'RED OIL CAN = SHUT ENGINE OFF IMMEDIATELY! Amber ABS alone = drive cautiously with longer braking distance to a workshop.',
+    symptoms: [
+      'Red oil can flickers at idle or on turns',
+      'Amber ABS lit after pothole or hub job',
+      'Clicking noise on full-lock turns + ABS',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Low 1NZ-FE Oil Level or Sludge-Blocked Sump Screen (Red Oil Can)',
+        symptomTags: ['Red oil can flickers at idle or on turns'],
+        likelihood: 'Critical Check',
+        diyTest:
+          'Pull the dipstick immediately on level ground! High-mileage 1NZ-FE engines burn oil if thick SAE 40/50 mineral oil clogged the piston rings.',
+        fix: 'Top up 5W-30/10W-30 synthetic oil, inspect oil pressure switch for leaks, and drop sump to clean pickup screen if pressure stays low.',
+        obdCodes: ['Mechanical oil pressure test'],
+        estimatedUgx: 'UGX 120,000 – 260,000',
+        targetModuleId: 'fielder-1nz-engine',
+        targetPartId: 'nz-crank-pistons',
+      },
+      {
+        rank: 2,
+        title: 'Broken Front/Rear ABS Wheel Speed Sensor or Corroded Plug',
+        symptomTags: ['Amber ABS lit after pothole or hub job', 'Clicking noise on full-lock turns + ABS'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Scan ABS module (C0200–C0215) to pinpoint exact wheel and inspect sensor wire behind the strut and outer CV boot.',
+        fix: 'Clean red dust off sensor tip or replace damaged wheel speed sensor (and split CV joint if clicking on turns).',
+        obdCodes: ['C0200', 'C0205', 'C0210', 'C0215'],
+        estimatedUgx: 'UGX 80,000 – 160,000',
+        targetModuleId: 'fielder-rhd-eps',
+        targetPartId: 'eps-struts',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // ADDITIONAL TOYOTA AQUA / FIELDER HYBRID WARNING LIGHTS (3 MORE -> 4 TOTAL)
+  // =========================================================================
+  {
+    id: 'aqua-12v-aux-no-ready',
+    vehicleId: 'toyota-aqua-hybrid',
+    code: 'NO READY',
+    name: 'Car Refuses READY Mode + Dim Dash / Key Light (Weak 12V Aux)',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'Most common "dead hybrid" false alarm in Kampala! The tiny 12V AGM auxiliary battery under the rear right seat is dead — so the hybrid computers cannot close the HV relays to enter READY mode.',
+    canDriveNote:
+      'Car will not shift into Drive until 12V is jumped from the front red fuse-box jump terminal (NEVER reverse polarity — destroys the UGX 2.5M inverter instantly!).',
+    symptoms: [
+      'Dash flickers, refuses READY after sitting 2 days',
+      'Multiple false ABS + Hybrid warnings on startup',
+      'Smart key not detected on push-start button',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Weak / Dead 12V AGM Auxiliary Battery Under Rear Seat (S34B20R)',
+        symptomTags: ['Dash flickers, refuses READY after sitting 2 days', 'Multiple false ABS + Hybrid warnings on startup'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Check 12V voltage at the red jump post inside the front engine-bay fuse box — anything below 11.8V prevents the HV contactors from clicking ON!',
+        fix: 'Jump-start carefully via the front engine-bay red terminal (positive) + strut bolt (ground), then replace the rear-seat 12V AGM auxiliary battery (S34B20R).',
+        obdCodes: ['U0100', 'P0A0F (false low-12V codes)'],
+        estimatedUgx: 'UGX 280,000 – 380,000 (12V Aux battery)',
+        targetModuleId: 'aqua-hv-battery-inverter',
+        targetPartId: 'hv-nimh-pack',
+      },
+      {
+        rank: 2,
+        title: 'Dead Smart Key CR1632/CR2032 Fob Battery',
+        symptomTags: ['Smart key not detected on push-start button'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Hold the Toyota logo side of your key fob directly touching the START button while pressing the brake pedal — if it boots READY immediately, the fob coin battery is flat.',
+        fix: 'Fit fresh Panasonic/Energizer coin cell inside the smart key fob.',
+        obdCodes: ['Key Not Detected'],
+        estimatedUgx: 'UGX 10,000 – 15,000',
+        targetModuleId: 'aqua-hv-battery-inverter',
+        targetPartId: 'hv-service-plug',
+      },
+    ],
+  },
+  {
+    id: 'aqua-brake-regen',
+    vehicleId: 'toyota-aqua-hybrid',
+    code: 'ABS+(!)',
+    name: 'Hybrid Brake Actuator / Regen Warning (ABS + VSC + (!))',
+    color: 'amber',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'The electro-hydraulic brake booster & accumulator pump lost pressure — regenerative braking turns off and brake pedal feels hard/wooden with longer stopping distance!',
+    canDriveNote:
+      'If the RED brake (!) light and continuous buzzer sound together, STOP safely — power brake assist has failed and requires heavy pedal force!',
+    symptoms: [
+      'Electric buzzing pump runs every 5–10 seconds',
+      'Hard wooden brake pedal + ABS + VSC + (!)',
+      'Light appeared after brake pad change without scan',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Internal Leak in Hybrid Brake Booster Accumulator Pump (C1391 / C1256)',
+        symptomTags: ['Electric buzzing pump runs every 5–10 seconds', 'Hard wooden brake pedal + ABS + VSC + (!)'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Sit quietly with ignition ON (don’t touch brake pedal) — if the brake accumulator pump buzzes under the bonnet every 10–15 seconds, internal nitrogen/valve seals are leaking.',
+        fix: 'Replace Toyota Aqua/Prius C brake actuator booster assembly and bleed using Techstream Linear Valve Offset Calibration.',
+        obdCodes: ['C1391', 'C1252', 'C1256'],
+        estimatedUgx: 'UGX 1.2M – 1.8M (Tested actuator + Techstream bleed)',
+        targetModuleId: 'aqua-ecvt-powersplit',
+        targetPartId: 'ecvt-mg2-traction',
+      },
+      {
+        rank: 2,
+        title: 'Missed Techstream Brake Bleed / Linear Valve Relearn After Pad Change',
+        symptomTags: ['Light appeared after brake pad change without scan'],
+        likelihood: 'Common',
+        diyTest:
+          'Ask if rear/front brake pads were pushed back while the 12V battery was connected and door opened (actuator auto-primed with caliper off!).',
+        fix: 'Perform full Techstream ABS bleed & Linear Solenoid Offset Reset.',
+        obdCodes: ['C1345', 'C1214'],
+        estimatedUgx: 'UGX 50,000 – 90,000',
+        targetModuleId: 'aqua-ecvt-powersplit',
+        targetPartId: 'ecvt-mg2-traction',
+      },
+    ],
+  },
+  {
+    id: 'aqua-maint-egr-coolant',
+    vehicleId: 'toyota-aqua-hybrid',
+    code: 'TEMP / P0301',
+    name: 'Aqua Red Engine Coolant Temp & Cold-Start Knock (CEL)',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'The beltless 1NZ-FXE electric engine water pump stalled (P261B) OR carbon-clogged EGR passages are causing violent morning misfire knock that mimics head gasket failure.',
+    canDriveNote:
+      'RED Coolant Light = STOP IMMEDIATELY! Driving a hybrid with a dead electric water pump blows the 1NZ-FXE head gasket within 5 minutes.',
+    symptoms: [
+      'Red thermometer flashes on dashboard',
+      'Violent rattling knock on morning engine start',
+      'P0401 / P0301 codes logged together',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Failed 12V Electric Engine Water Pump (P261B)',
+        symptomTags: ['Red thermometer flashes on dashboard'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Scan for P261B (Coolant Pump B Control Performance) — the plastic magnetic rotor swells and jams inside the electric water pump after 150,000 km.',
+        fix: 'Replace genuine Aisin electric engine water pump and bleed pink Toyota SLLC coolant in Maintenance Mode.',
+        obdCodes: ['P261B'],
+        estimatedUgx: 'UGX 380,000 – 550,000',
+        targetModuleId: 'aqua-1nz-fxe-atkinson',
+        targetPartId: 'fxe-electric-wp',
+      },
+      {
+        rank: 2,
+        title: 'Carbon-Clogged Cooled EGR Valve & Intake Manifold Ports',
+        symptomTags: ['Violent rattling knock on morning engine start', 'P0401 / P0301 codes logged together'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Before condemning the head gasket or damper, unbolt the stainless EGR pipe and inspect for solid black soot blockage.',
+        fix: 'Remove and decarbonize EGR valve, stainless EGR cooler, and all 4 intake manifold EGR passages.',
+        obdCodes: ['P0401', 'P0301', 'P0302'],
+        estimatedUgx: 'UGX 150,000 – 260,000 (Full EGR decoke)',
+        targetModuleId: 'aqua-1nz-fxe-atkinson',
+        targetPartId: 'fxe-cooled-egr',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // ADDITIONAL TOYOTA PRADO 1KD-FTV WARNING LIGHTS (3 MORE -> 4 TOTAL)
+  // =========================================================================
+  {
+    id: 'prado-tbelt-150k',
+    vehicleId: 'toyota-land-cruiser-prado',
+    code: 'T-BELT',
+    name: 'Amber T-BELT Timing Belt Replacement Lamp (150,000 km)',
+    color: 'amber',
+    urgency: 'SERVICE SOON',
+    whatItMeans:
+      'Every 150,000 km, the Prado 1KD-FTV odometer automatically triggers the amber T-BELT lamp to remind you to replace the front rubber camshaft timing belt BEFORE it snaps and bends all 16 valves!',
+    canDriveNote:
+      'Safe to drive calmly to a workshop — do NOT just reset the light without physically replacing the belt, idler bearing, and hydraulic tensioner!',
+    symptoms: [
+      'T-BELT turned on right at 150k / 300k km',
+      'Belt was replaced, but T-BELT light still stays ON',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Due for 150,000 km 1KD-FTV Timing Belt, Tensioner & Idler Service',
+        symptomTags: ['T-BELT turned on right at 150k / 300k km'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Unclip the upper plastic front timing cover (4× 10mm bolts) and inspect the rubber belt back for cracks or frayed edges.',
+        fix: 'Replace with genuine Toyota timing belt, Koyo idler bearing, and hydraulic tensioner (~1 hour job on 1KD-FTV — super easy front access!).',
+        obdCodes: ['Odometer 150,000 km counter'],
+        estimatedUgx: 'UGX 380,000 – 550,000 (Genuine belt kit + labor)',
+        targetModuleId: 'prado-1kd-diesel',
+        targetPartId: 'kd-iron-block',
+      },
+      {
+        rank: 2,
+        title: 'Odometer T-BELT Counter Not Reset After Fitting New Belt',
+        symptomTags: ['Belt was replaced, but T-BELT light still stays ON'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Confirm a fresh belt was genuinely fitted and marked with date/mileage sticker on the timing cover.',
+        fix: 'Reset via odometer pin: Set display to ODO → Ignition OFF → Hold ODO button → Ignition ON (hold 5s) → Release & press once to show "15" (=150,000 km) → Hold 5s until ODO returns!',
+        obdCodes: ['Cluster ODO reset sequence'],
+        estimatedUgx: 'UGX 0 (2-minute DIY reset)',
+        targetModuleId: 'prado-1kd-diesel',
+        targetPartId: 'kd-iron-block',
+      },
+    ],
+  },
+  {
+    id: 'prado-4lo-center-diff',
+    vehicleId: 'toyota-land-cruiser-prado',
+    code: '4LO / CDL',
+    name: 'Flashing 4LO / Center Diff Lock Indicator',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'Either the 4WD transfer case electric shift actuator motor is stuck in mud/moisture, OR Toyota deliberately flashes 4LO + VSC OFF to alert you to an engine/diesel fault code!',
+    canDriveNote:
+      'Never force sharp turns on dry tarmac if Center Diff Lock is actually engaged (you will feel tyre scrubbing). Scan Engine + 4WD modules first.',
+    symptoms: [
+      '4LO flashing alongside Check Engine + VSC OFF',
+      'Won’t engage or disengage L4L after upcountry mud',
+      'Driveline clunk when taking off at traffic lights',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Engine / Turbo / SCV Fault Code Triggering 4LO + VSC Limp Flash',
+        symptomTags: ['4LO flashing alongside Check Engine + VSC OFF'],
+        likelihood: 'Very Common',
+        diyTest:
+          'If Check Engine is ALSO lit, the transfer case itself is fine! Toyota disables 4LO/VSC whenever an engine code (P0046, P0087, P0400) sets.',
+        fix: 'Read and repair the engine/fuel fault code first — clearing the engine code immediately stops 4LO from flashing.',
+        obdCodes: ['P0046', 'P0087', 'C1201'],
+        estimatedUgx: 'UGX 30,000 (Scan) – varies by engine fix',
+        targetModuleId: 'prado-4wd-transfer',
+        targetPartId: 'tcase-center-diff',
+      },
+      {
+        rank: 2,
+        title: 'Seized Transfer Case Shift Actuator Motor or Dirty Limit Switches',
+        symptomTags: ['Won’t engage or disengage L4L after upcountry mud'],
+        likelihood: 'Common',
+        diyTest:
+          'Shift main transmission to Neutral (N) at a full stop, switch H4↔L4, and listen beneath the center console for the electric actuator motor whirring.',
+        fix: 'Clean/reseal actuator breather hose, exercise the shift motor, and verify 75W-90 transfer case oil is clean (no water ingress).',
+        obdCodes: ['C1290', 'P1718'],
+        estimatedUgx: 'UGX 180,000 – 450,000',
+        targetModuleId: 'prado-4wd-transfer',
+        targetPartId: 'tcase-low-planetary',
+      },
+      {
+        rank: 3,
+        title: 'Dry Propshaft Slip Yokes & U-Joint Spiders (Takeoff Clunk)',
+        symptomTags: ['Driveline clunk when taking off at traffic lights'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Check grease nipples on both front and rear propeller shafts — dry splines bind under braking and slam when releasing the brake.',
+        fix: 'Pump Moly EP2 grease into all 6 propshaft grease nipples every 5,000–10,000 km.',
+        obdCodes: ['Preventive maintenance'],
+        estimatedUgx: 'UGX 25,000 – 40,000',
+        targetModuleId: 'prado-4wd-transfer',
+        targetPartId: 'tcase-propshafts',
+      },
+    ],
+  },
+  {
+    id: 'prado-oil-level-amber',
+    vehicleId: 'toyota-land-cruiser-prado',
+    code: 'OIL LVL',
+    name: 'Amber Oil Level (Wave) vs. Red Oil Pressure Warning',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'AMBER oil can with waves = sump oil level dropped ~1.5L below full. RED oil can = ZERO oil pressure — on a 1KD-FTV, this is the #1 sign of a carbon-clogged oil pickup strainer from leaking copper injector washers!',
+    canDriveNote:
+      'AMBER = top up immediately. RED = SHUT ENGINE OFF IN 5 SECONDS — do NOT restart until the sump pickup strainer is inspected!',
+    symptoms: [
+      'Red oil pressure light takes 3+ secs to turn off cold',
+      'Amber wavy oil level lamp comes on highway',
+      'Smoke puffing out of open oil filler cap at idle',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Carbon-Clogged 1KD-FTV Oil Pickup Strainer (Injector Seal Blow-By)',
+        symptomTags: ['Red oil pressure light takes 3+ secs to turn off cold', 'Smoke puffing out of open oil filler cap at idle'],
+        likelihood: 'Critical Check',
+        diyTest:
+          'Open the oil filler cap with engine idling — heavy pulsing white smoke confirms leaking copper injector washers turning sump oil into hard carbon!',
+        fix: 'Drop lower oil pan immediately, replace clogged pickup strainer, and install 4× updated OEM Toyota copper injector seating washers.',
+        obdCodes: ['Critical 1KD-FTV Inspection'],
+        estimatedUgx: 'UGX 220,000 – 420,000 (Engine-saving job!)',
+        targetModuleId: 'prado-1kd-diesel',
+        targetPartId: 'kd-common-rail',
+      },
+      {
+        rank: 2,
+        title: 'Low Engine Oil Level (Turbo Seal / High-Mileage Consumption)',
+        symptomTags: ['Amber wavy oil level lamp comes on highway'],
+        likelihood: 'Common',
+        diyTest:
+          'Check dipstick on level ground (1KD-FTV takes ~7.0L with filter). Inspect intercooler hoses for excess oil pooling.',
+        fix: 'Top up genuine 5W-30/10W-30 diesel oil (API CF-4/ACEA C2) and monitor consumption over 1,000 km.',
+        obdCodes: ['Oil level sensor switch'],
+        estimatedUgx: 'UGX 50,000 – 180,000',
+        targetModuleId: 'prado-1kd-diesel',
+        targetPartId: 'kd-vnt-turbo',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // ADDITIONAL SUBARU FORESTER / IMPREZA WARNING LIGHTS (3 MORE -> 4 TOTAL)
+  // =========================================================================
+  {
+    id: 'subaru-coolant-blue-red',
+    vehicleId: 'subaru-forester-fb20',
+    code: 'TEMP',
+    name: 'Boxer Coolant Lamp (Blue Warmup vs. Red Flashing Overheat)',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'BLUE thermometer on morning start = normal Boxer warmup. FLASHING or SOLID RED thermometer = Boxer overheating! Horizontal aluminum cylinder heads warp VERY fast if driven red.',
+    canDriveNote:
+      'BLUE = normal. RED = PULL OVER AND SHUT OFF IMMEDIATELY! Never pour cold water into a boiling hot Subaru radiator (cracks the aluminum block!).',
+    symptoms: [
+      'Blue light turns off after 3 mins (normal)',
+      'Red light flashes + overflow tank bubbling',
+      'Cabin heater blows stone cold at idle',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Blown Boxer Horizontal Head Gasket Pushing Exhaust Gas Into Coolant',
+        symptomTags: ['Red light flashes + overflow tank bubbling', 'Cabin heater blows stone cold at idle'],
+        likelihood: 'Very Common',
+        diyTest:
+          'With radiator cap off (cold start) or looking into the plastic overflow bottle, continuous bubbles rising with revs + sweet exhaust smell confirm head gasket breach.',
+        fix: 'Confirm with block-tester chemical sniff test, skim both horizontal heads, and install genuine multi-layer steel (MLS) Subaru head gaskets.',
+        obdCodes: ['Combustion leak sniff test'],
+        estimatedUgx: 'UGX 1.2M – 2.4M',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-head-gaskets',
+      },
+      {
+        rank: 2,
+        title: 'Weak 1.1-Bar Radiator Cap, Cracked Plastic Top Tank or Stuck Thermostat',
+        symptomTags: ['Red light flashes + overflow tank bubbling'],
+        likelihood: 'Common',
+        diyTest:
+          'Inspect the plastic top radiator tank seam for hairline cracks and verify both electric cooling fans run with A/C switched ON.',
+        fix: 'Fit genuine Subaru 1.1-bar cap, OEM 78°C thermostat, or aluminum-core radiator and bleed with a spill-free funnel.',
+        obdCodes: ['Pressure test 1.1 bar'],
+        estimatedUgx: 'UGX 60,000 (cap) – 480,000 (radiator)',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-boxer-block',
+      },
+    ],
+  },
+  {
+    id: 'subaru-oil-amber-fb20',
+    vehicleId: 'subaru-forester-fb20',
+    code: 'OIL LVL',
+    name: 'Amber Low Engine Oil Level Light (FB20 Classic Warning)',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      '2011–2016 FB20 timing-chain Boxers are famous for consuming 0.5–1.0L of oil every 3,000–5,000 km! When the amber oil-can-with-wave lights up, sump oil is ~1 liter low.',
+    canDriveNote:
+      'Stop at the next fuel station and top up 0W-20 / 5W-30 full synthetic immediately! If it turns RED (pressure), stop the engine at once.',
+    symptoms: [
+      'Amber wavy oil lamp lights up on highway hills',
+      'Dipstick at bottom dot despite no ground leaks',
+      'Oil filter sits upright on top front of engine',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Normal FB20 Low-Tension Oil Control Ring Consumption + Sticking PCV Valve',
+        symptomTags: ['Amber wavy oil lamp lights up on highway hills', 'Dipstick at bottom dot despite no ground leaks'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Pull the yellow dipstick every 2nd fuel fill! Also shake the PCV valve screwed into the rear of the block — if it does not rattle freely, crankcase pressure pushes oil into the intake.',
+        fix: 'Top up 5W-30 full synthetic (slightly thicker than 0W-20 cuts Kampala heat consumption), replace clogged PCV valve, and carry 1L spare oil in the boot.',
+        obdCodes: ['Oil level float switch'],
+        estimatedUgx: 'UGX 45,000 (1L oil) – 85,000 (PCV valve)',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-boxer-block',
+      },
+      {
+        rank: 2,
+        title: 'Weeping Horizontal Cam Carrier / Valve Cover Half-Moon Seals',
+        symptomTags: ['Oil filter sits upright on top front of engine'],
+        likelihood: 'Common',
+        diyTest:
+          'Smell burnt oil at traffic lights — horizontal valve covers drip directly onto the hot exhaust manifold right underneath!',
+        fix: 'Reseal horizontal valve cover gaskets & spark plug tube seals (and fit fresh NGK iridium plugs at the same time).',
+        obdCodes: ['Visual oil drip on exhaust'],
+        estimatedUgx: 'UGX 220,000 – 420,000',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-head-gaskets',
+      },
+    ],
+  },
+  {
+    id: 'subaru-cel-cruise',
+    vehicleId: 'subaru-forester-fb20',
+    code: 'CEL+CRUISE',
+    name: 'Check Engine + Flashing CRUISE Light',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'Subaru deliberately flashes the green/amber CRUISE light (and lights Traction/VDC) whenever ANY Check Engine code triggers — Cruise Control itself is NOT broken!',
+    canDriveNote:
+      'Safe to drive calmly if Check Engine is solid and car runs smoothly. Check your fuel filler cap first before paying for diagnostics!',
+    symptoms: [
+      'Appeared right after refuelling at a petrol station',
+      'P0420 Catalytic Efficiency code on Uganda fuel',
+      'Rough cold start + Secondary Air Pump code',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Loose Fuel Filler Cap (EVAP Leak P0455 / P0457)',
+        symptomTags: ['Appeared right after refuelling at a petrol station'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Check if the fuel cap clicks tightly 3 times and inspect its rubber O-ring for cracks.',
+        fix: 'Tighten/replace fuel cap and clear code (or drive 3–4 full warm-up cycles).',
+        obdCodes: ['P0455', 'P0457'],
+        estimatedUgx: 'UGX 0 – 45,000',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-intake-crossover',
+      },
+      {
+        rank: 2,
+        title: 'Lazy Air-Fuel Ratio / Downstream O2 Sensor or P0420 Catalyst',
+        symptomTags: ['P0420 Catalytic Efficiency code on Uganda fuel'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Read live upstream A/F sensor and downstream O2 sensor waveforms on OBD scanner — check for exhaust manifold flange leaks first.',
+        fix: 'Fix exhaust gasket leaks and replace faulty Denso upstream/downstream O2 sensor.',
+        obdCodes: ['P0420', 'P0137', 'P0171'],
+        estimatedUgx: 'UGX 240,000 – 420,000',
+        targetModuleId: 'subaru-boxer-engine',
+        targetPartId: 'sub-intake-crossover',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // ADDITIONAL MAZDA CX-5 / DEMIO WARNING LIGHTS (3 MORE -> 4 TOTAL)
+  // =========================================================================
+  {
+    id: 'mazda-red-oil-dpf',
+    vehicleId: 'mazda-cx5-skyactiv',
+    code: 'OIL / X',
+    name: 'Red Oil Pressure Warning & Dipstick X-Mark Dilution (SKYACTIV-D)',
+    color: 'red',
+    urgency: 'STOP IMMEDIATELY',
+    whatItMeans:
+      'CRITICAL ON MAZDA 2.2D & 1.5D: Aborted Kampala DPF regens pump unburnt diesel into the oil sump until oil rises to the X mark, thinning oil and clogging the oil pickup strainer with injector-washer carbon!',
+    canDriveNote:
+      'STOP ENGINE IMMEDIATELY! Driving with diluted oil or low oil pressure spins the twin-turbo bearings and crankshaft within kilometers!',
+    symptoms: [
+      'Oil level on dipstick is ABOVE Max / near X mark',
+      'Red Oil Pressure warning + turbo whine',
+      'Heavy white/blue smoke + rough idle',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Diesel Oil Dilution (Past Dipstick X-Mark) + Clogged Oil Pickup Strainer',
+        symptomTags: ['Oil level on dipstick is ABOVE Max / near X mark', 'Red Oil Pressure warning + turbo whine'],
+        likelihood: 'Critical Check',
+        diyTest:
+          'Pull engine oil dipstick immediately — smell for strong diesel odor and check if the fluid sits near the stamped X mark above FULL!',
+        fix: 'Drain diluted oil IMMEDIATELY, drop sump to inspect/clean oil pickup mesh, fit 4× updated copper injector washers, refill low-SAPS ACEA C3 5W-30 oil, and reset oil-dilution counter via FORScan!',
+        obdCodes: ['P0524', 'P253F', 'P2458'],
+        estimatedUgx: 'UGX 280,000 – 650,000 (Engine-saving service)',
+        targetModuleId: 'mazda-skyactiv-engine',
+        targetPartId: 'maz-gdi-rail',
+      },
+      {
+        rank: 2,
+        title: 'Failed Exhaust Gas Pressure Sensor #1 Causing Endless DPF Regens',
+        symptomTags: ['Heavy white/blue smoke + rough idle', 'Oil level on dipstick is ABOVE Max / near X mark'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Check FORScan for P0471 / P0472 — faulty exhaust pressure sensor tricks the ECU into injecting extra diesel continuously.',
+        fix: 'Install updated genuine Mazda metal-body Exhaust Pressure Sensor #1 + clean sensor pipe.',
+        obdCodes: ['P0471', 'P0472', 'P0473'],
+        estimatedUgx: 'UGX 240,000 – 380,000',
+        targetModuleId: 'mazda-skyactiv-engine',
+        targetPartId: 'maz-421-header',
+      },
+    ],
+  },
+  {
+    id: 'mazda-epb-brake',
+    vehicleId: 'mazda-cx5-skyactiv',
+    code: 'EPB / (!)',
+    name: 'Electric Parking Brake (EPB) Flashing Warning Light',
+    color: 'amber',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'Rear Electric Parking Brake caliper actuator jammed, lost calibration, or was damaged by a mechanic forcing the rear piston back with a G-clamp without activating Mazda EPB Maintenance Mode!',
+    canDriveNote:
+      'Verify both rear wheels spin freely (not locked hot!) before driving slowly to a workshop.',
+    symptoms: [
+      'Flashing EPB right after rear brake pad change',
+      'One rear wheel hot / dragging after releasing brake',
+      'EPB light + low battery warning together',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Rear Pads Changed Without Mazda EPB Maintenance Mode',
+        symptomTags: ['Flashing EPB right after rear brake pad change', 'One rear wheel hot / dragging after releasing brake'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Ask if the mechanic pressed the rear caliper piston back manually instead of running Maintenance Mode (Ignition ON, press accelerator + push EPB switch down, press Start 3×).',
+        fix: 'Exit/re-run EPB Maintenance Mode via switch or FORScan; if the plastic internal actuator gear cracked from a G-clamp, replace the rear EPB caliper motor.',
+        obdCodes: ['C2005', 'C2007', 'C2008'],
+        estimatedUgx: 'UGX 40,000 (Reset) – 420,000 (Rear EPB motor)',
+        targetModuleId: 'mazda-rhd-chassis',
+        targetPartId: 'maz-front-suspension',
+      },
+      {
+        rank: 2,
+        title: 'Weak Q-85 Battery Dropping Voltage While Applying EPB',
+        symptomTags: ['EPB light + low battery warning together'],
+        likelihood: 'Common',
+        diyTest:
+          'Test battery cranking voltage — dual EPB motors pull high current on shutdown.',
+        fix: 'Charge/replace Q-85 EFB battery and clear EPB voltage fault codes.',
+        obdCodes: ['U3003'],
+        estimatedUgx: 'UGX 40,000 – 480,000',
+        targetModuleId: 'mazda-rhd-chassis',
+        targetPartId: 'maz-ieloop-battery',
+      },
+    ],
+  },
+  {
+    id: 'mazda-keyless-charging',
+    vehicleId: 'mazda-cx5-skyactiv',
+    code: 'KEY / CHG',
+    name: 'Red Key Light & Charging / i-ELOOP System Malfunction',
+    color: 'red',
+    urgency: 'DRIVE WITH CARE',
+    whatItMeans:
+      'Red Key icon = weak key fob battery or push-start antenna glitch. "Charging System Malfunction" = slipping alternator belt, failing variable-voltage alternator, or discharged i-ELOOP capacitor/Q-85 battery.',
+    canDriveNote:
+      'Red Key alone is safe to drive once running (hold key fob against START button if needed). "Charging System Malfunction" = turn off A/C and check belt/voltage immediately!',
+    symptoms: [
+      'Red key icon flashes while driving',
+      'Charging System Malfunction banner on dash',
+      'Amber i-Stop + Battery warning after short trips',
+    ],
+    causes: [
+      {
+        rank: 1,
+        title: 'Weak Key Fob CR2025 Battery (Red Key Lamp)',
+        symptomTags: ['Red key icon flashes while driving'],
+        likelihood: 'Very Common',
+        diyTest:
+          'Hold the Mazda key fob directly against the Push-Start button — if the green light turns on immediately, replace the CR2025 coin battery inside the fob.',
+        fix: 'Fit fresh CR2025 lithium coin cell in smart key fob.',
+        obdCodes: ['Key Battery Low'],
+        estimatedUgx: 'UGX 10,000 – 15,000',
+        targetModuleId: 'mazda-rhd-chassis',
+        targetPartId: 'maz-ieloop-battery',
+      },
+      {
+        rank: 2,
+        title: 'Weak Q-85 EFB Battery, Stretched Belt or i-ELOOP Smart Alternator Fault',
+        symptomTags: ['Charging System Malfunction banner on dash', 'Amber i-Stop + Battery warning after short trips'],
+        likelihood: 'Common',
+        diyTest:
+          'Check belt tensioner and measure battery voltage at idle (13.6–14.5V) plus Battery State-of-Charge (BATT_SOC) in FORScan.',
+        fix: 'Replace cracked drive belt / tensioner, charge or fit genuine Q-85 EFB battery, and run BMS reset.',
+        obdCodes: ['P0A8D', 'P0620', 'U0120'],
+        estimatedUgx: 'UGX 120,000 – 520,000',
+        targetModuleId: 'mazda-rhd-chassis',
+        targetPartId: 'maz-ieloop-battery',
+      },
+    ],
+  },
 ];
 
 export function getDashLightsByVehicle(vehicleId: string): DashWarningLight[] {

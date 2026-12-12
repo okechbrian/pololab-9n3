@@ -129,6 +129,24 @@ export interface DashWarningLight {
   causes: DashLightCause[];
 }
 
+export interface FielderCvtSimState {
+  sideFillPlugOpen: boolean;
+  bottomDrainOpen: boolean;
+  overflowTubeIn: boolean;
+  engineRunning: boolean;
+  cvtTempC: number;
+  selectedFluid: 'cvt-fe' | 'red-atf';
+  fluidLiters: number;
+  fluidFreshness: 'old' | 'fresh';
+}
+
+export interface SubaruPlugSimState {
+  activeDrainPlug: 'none' | 'cvt-8mm' | 'diff-t70';
+  sideFillOpen: boolean;
+  cvtTempC: number;
+  selectedFluid: 'cvtf-ii' | 'red-atf';
+}
+
 export interface ServiceToolItem {
   name: string;
   spec: string;
@@ -157,6 +175,7 @@ export interface ServiceProcedure {
   fluidOrPartSpec: string;
   kisekkaCounterName: string;
   hasInteractive3DSim?: boolean;
+  simType?: 'polo-09g' | 'fielder-cvt' | 'subaru-awd';
   fillMethods?: FillMethodOption[];
   neverFillTraps?: NeverFillTrap[];
   manualVariantNote?: {
