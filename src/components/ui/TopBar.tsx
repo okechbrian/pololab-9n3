@@ -12,6 +12,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   Sparkles,
   Sun,
   Wrench,
@@ -33,6 +34,7 @@ export default function TopBar() {
   const openPricingModal = usePoloStore((s) => s.openPricingModal);
   const toggleGlossary = usePoloStore((s) => s.toggleGlossary);
   const openDashLights = usePoloStore((s) => s.openDashLights);
+  const toggleObdSearch = usePoloStore((s) => s.toggleObdSearch);
   const launchServiceGuide = usePoloStore((s) => s.launchServiceGuide);
 
   const [vehicleOpen, setVehicleOpen] = useState(false);
@@ -191,8 +193,25 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right: Uganda Commerce Tabs (Dash Lights, Service Lab, Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
+      {/* Right: Uganda Commerce Tabs (OBD Search, Dash Lights, Service Lab, Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
       <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setVehicleOpen(false);
+            setServiceOpen(false);
+            toggleObdSearch();
+          }}
+          title="Search OBD-II / VCDS / Techstream Fault Codes (Ctrl+K)"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
+        >
+          <Search className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          <span className="hidden xl:inline">OBD Lookup</span>
+          <kbd className="hidden 2xl:inline rounded border border-[var(--border-card)] bg-[var(--bg-card)] px-1 font-mono text-[9px] text-[var(--ink-muted)]">
+            Ctrl K
+          </kbd>
+        </button>
+
         <button
           type="button"
           onClick={() => {

@@ -79,6 +79,7 @@ interface PoloState {
   glossaryOpen: boolean;
   dashLightsOpen: boolean;
   activeDashLightId: string | null;
+  obdSearchOpen: boolean;
   demoProUnlocked: boolean;
   ugandaLicense: UgandaLicense | null;
   quizScores: Partial<Record<ModuleId, { score: number; total: number }>>;
@@ -114,6 +115,8 @@ interface PoloState {
   toggleGlossary: () => void;
   openDashLights: (lightId?: string | null) => void;
   closeDashLights: () => void;
+  setObdSearchOpen: (open: boolean) => void;
+  toggleObdSearch: () => void;
   jumpToFaultPart: (vehicleId: string, moduleId: ModuleId, partId?: string) => void;
   toggleDemoProUnlocked: () => void;
   activateUgandaLicense: (license: UgandaLicense) => void;
@@ -155,6 +158,7 @@ export const usePoloStore = create<PoloState>((set) => ({
   glossaryOpen: false,
   dashLightsOpen: false,
   activeDashLightId: null,
+  obdSearchOpen: false,
   demoProUnlocked: false,
   ugandaLicense: null,
   quizScores: {},
@@ -250,9 +254,15 @@ export const usePoloStore = create<PoloState>((set) => ({
 
   closeDashLights: () => set({ dashLightsOpen: false }),
 
+  setObdSearchOpen: (open) => set({ obdSearchOpen: open }),
+
+  toggleObdSearch: () =>
+    set((state) => ({ obdSearchOpen: !state.obdSearchOpen })),
+
   jumpToFaultPart: (vehicleId, moduleId, partId) =>
     set((state) => ({
       dashLightsOpen: false,
+      obdSearchOpen: false,
       activeVehicleId: vehicleId,
       activeModuleId: moduleId,
       visitedModules: state.visitedModules.includes(moduleId)

@@ -24,6 +24,7 @@ import PinOverlay from '@/components/ui/PinOverlay';
 import PricingToolsModal from '@/components/ui/PricingToolsModal';
 import GlossaryModal from '@/components/ui/GlossaryModal';
 import DashLightTriageModal from '@/components/ui/DashLightTriageModal';
+import ObdCodeSearchModal from '@/components/ui/ObdCodeSearchModal';
 import UgandaEduFooter from '@/components/ui/UgandaEduFooter';
 
 const SceneCanvas = dynamic(() => import('@/components/scene/SceneCanvas'), {
@@ -55,10 +56,22 @@ export default function ExplorerWorkspace() {
   const resetCamera = usePoloStore((s) => s.resetCamera);
   const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
   const hydratePersistedState = usePoloStore((s) => s.hydratePersistedState);
+  const toggleObdSearch = usePoloStore((s) => s.toggleObdSearch);
 
   useEffect(() => {
     hydratePersistedState();
   }, [hydratePersistedState]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleObdSearch();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toggleObdSearch]);
 
   const activeModule = MODULES_BY_ID[activeModuleId];
   const pinElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -256,6 +269,9 @@ export default function ExplorerWorkspace() {
 
       {/* Dashboard Warning Lights & EPC Triage Modal */}
       <DashLightTriageModal />
+
+      {/* Unified OBD-II / VCDS / Techstream Code Lookup (Ctrl+K) */}
+      <ObdCodeSearchModal />
     </div>
   );
 }
