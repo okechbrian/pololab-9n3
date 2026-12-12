@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { getVehicleById } from '@/data/vehicles';
 import type {
+  GearboxSimState,
   ModuleId,
   PricingModalTab,
   RightPanelTab,
@@ -12,6 +13,18 @@ import type {
 
 const LICENSE_STORAGE_KEY = 'pololab_ug_license_v1';
 const QUIZ_STORAGE_KEY = 'pololab_ug_quiz_scores_v1';
+
+export const DEFAULT_GEARBOX_SIM: GearboxSimState = {
+  drainPlugOpen: false,
+  standpipeInstalled: true,
+  fillHoseConnected: false,
+  engineRunning: false,
+  gearPosition: 'P',
+  atfTempC: 28,
+  selectedFluid: 'jws3309',
+  fluidLiters: 3.1,
+  fluidFreshness: 'old',
+};
 
 /**
  * Shared 60fps simulation telemetry ref updated inside R3F useFrame without
@@ -46,6 +59,8 @@ interface PoloState {
   demoProUnlocked: boolean;
   ugandaLicense: UgandaLicense | null;
   quizScores: Partial<Record<ModuleId, { score: number; total: number }>>;
+  gearboxSim: GearboxSimState;
+  activeServiceStep: number;
   cameraResetTick: number;
   cameraZoomTick: number;
   cameraZoomDir: 'in' | 'out';
@@ -76,6 +91,10 @@ interface PoloState {
   activateUgandaLicense: (license: UgandaLicense) => void;
   clearUgandaLicense: () => void;
   recordQuizScore: (moduleId: ModuleId, score: number, total: number) => void;
+  updateGearboxSim: (patch: Partial<GearboxSimState>) => void;
+  resetGearboxSim: () => void;
+  setActiveServiceStep: (step: number) => void;
+  launchServiceGuide: (vehicleId: string, moduleId: ModuleId) => void;
   hydratePersistedState: () => void;
   resetCamera: () => void;
   triggerZoom: (dir: 'in' | 'out') => void;
@@ -105,6 +124,8 @@ export const usePoloStore = create<PoloState>((set) => ({
   demoProUnlocked: false,
   ugandaLicense: null,
   quizScores: {},
+  gearboxSim: DEFAULT_GEARBOX_SIM,
+  activeServiceStep: 0,
   cameraResetTick: 0,
   cameraZoomTick: 0,
   cameraZoomDir: 'in',
@@ -238,6 +259,34 @@ export const usePoloStore = create<PoloState>((set) => ({
       }
       return { quizScores: nextScores };
     }),
+
+  updateGearboxSim: (patch) =>
+    set((state) => ({
+      gearboxSim: { ...state.gearboxSim, ...patch },
+    })),
+
+  resetGearboxSim: () =>
+    set({
+      gearboxSim: DEFAULT_GEARBOX_SIM,
+      activeServiceStep: 0,
+    }),
+
+  setActiveServiceStep: (step) => set({ activeServiceStep: step }),
+
+  launchServiceGuide: (vehicleId, moduleId) =>
+    set((state) => ({
+      activeVehicleId: vehicleId,
+      activeModuleId: moduleId,
+      visitedModules: state.visitedModules.includes(moduleId)
+        ? state.visitedModules
+        : [...state.visitedModules, moduleId],
+      selectedPartId: null,
+      hoveredPartId: null,
+      rightTab: 'service',
+      mobileDrawerOpen: true,
+      activeServiceStep: 0,
+      cameraResetTick: state.cameraResetTick + 1,
+    })),
 
   hydratePersistedState: () =>
     set(() => {

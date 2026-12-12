@@ -28,6 +28,7 @@ export type RightPanelTab =
   | 'overview'
   | 'steps'
   | 'diagnostics'
+  | 'service'
   | 'quiz'
   | 'controls';
 
@@ -68,6 +69,55 @@ export interface UgandaLicense {
   phone: string;
   amountUgx: number;
   activatedAt: string;
+}
+
+export interface GearboxSimState {
+  drainPlugOpen: boolean;
+  standpipeInstalled: boolean;
+  fillHoseConnected: boolean;
+  engineRunning: boolean;
+  gearPosition: 'P' | 'R' | 'N' | 'D';
+  atfTempC: number;
+  selectedFluid: 'jws3309' | 'dexron3';
+  fluidLiters: number; // 0.0 to 4.5 (pan fill target ~3.5L, exact level at standpipe = 3.2L engine running @ 40°C)
+  fluidFreshness: 'old' | 'fresh';
+}
+
+export interface ServiceToolItem {
+  name: string;
+  spec: string;
+  ugandaNote?: string;
+}
+
+export interface ServiceStep {
+  step: number;
+  title: string;
+  action: string;
+  torqueOrSpec?: string;
+  warning?: string;
+  focusPartId?: string;
+  simPreset?: Partial<GearboxSimState>;
+}
+
+export interface ServiceProcedure {
+  id: string;
+  vehicleId: string;
+  moduleId: ModuleId;
+  title: string;
+  shortTitle: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  duration: string;
+  estimatedUgx: string;
+  fluidOrPartSpec: string;
+  kisekkaCounterName: string;
+  hasInteractive3DSim?: boolean;
+  manualVariantNote?: {
+    title: string;
+    summary: string;
+    specs: string[];
+  };
+  tools: ServiceToolItem[];
+  steps: ServiceStep[];
 }
 
 export interface SensorReadoutSpec {

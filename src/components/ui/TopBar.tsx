@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Droplets,
   Languages,
   Moon,
   PanelLeftClose,
@@ -14,6 +15,7 @@ import {
   Sun,
   Wrench,
 } from 'lucide-react';
+import { SERVICE_PROCEDURES } from '@/data/curriculum/services';
 import { getVehicleById, VEHICLES } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
 
@@ -29,8 +31,10 @@ export default function TopBar() {
   const toggleTheme = usePoloStore((s) => s.toggleTheme);
   const openPricingModal = usePoloStore((s) => s.openPricingModal);
   const toggleGlossary = usePoloStore((s) => s.toggleGlossary);
+  const launchServiceGuide = usePoloStore((s) => s.launchServiceGuide);
 
   const [vehicleOpen, setVehicleOpen] = useState(false);
+  const [serviceOpen, setServiceOpen] = useState(false);
   const vehicle = getVehicleById(activeVehicleId);
 
   return (
@@ -185,8 +189,68 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right: Uganda Commerce Tabs (Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
+      {/* Right: Uganda Commerce Tabs (Service Lab, Glossary, OBD & Parts, Pricing) + Dark/Blueprint Toggle */}
       <div className="flex shrink-0 items-center gap-1.5">
+        {/* Quick Service Guides Dropdown */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setVehicleOpen(false);
+              setServiceOpen((v) => !v);
+            }}
+            title="Hands-On 3D Service & Oil Refill Labs"
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-500/20 dark:text-emerald-300 cursor-pointer"
+          >
+            <Droplets className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Service Lab</span>
+            <ChevronDown className="h-3 w-3 opacity-75" />
+          </button>
+
+          {serviceOpen && (
+            <div className="absolute top-10 right-0 z-50 w-80 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 shadow-2xl">
+              <div className="flex items-center justify-between px-1 pb-2">
+                <span className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+                  Hands-On 3D Service Labs
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  7 Uganda Guides
+                </span>
+              </div>
+              <div className="studio-scroll max-h-80 space-y-1.5 overflow-y-auto pr-0.5">
+                {SERVICE_PROCEDURES.map((proc) => (
+                  <button
+                    key={proc.id}
+                    type="button"
+                    onClick={() => {
+                      setServiceOpen(false);
+                      launchServiceGuide(proc.vehicleId, proc.moduleId);
+                    }}
+                    className="w-full rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-2.5 text-left transition hover:border-[var(--accent-primary)] cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--ink-primary)]">
+                        {proc.shortTitle}
+                      </span>
+                      {proc.hasInteractive3DSim && (
+                        <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                          LIVE 3D SIM
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 truncate font-mono text-[10px] text-[var(--accent-primary)]">
+                      {proc.fluidOrPartSpec}
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-[var(--ink-muted)]">
+                      {proc.duration} · {proc.estimatedUgx}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           onClick={toggleGlossary}

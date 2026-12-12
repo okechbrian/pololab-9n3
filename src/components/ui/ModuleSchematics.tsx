@@ -405,21 +405,103 @@ export default function ModuleSchematics({ moduleId }: { moduleId: ModuleId }) {
         </CardShell>
 
         <CardShell
-          title="JWS 3309 LEVEL CHECK WINDOW"
-          caption="Engine idling in Park, monitor G93 via VCDS Block 006 and set level strictly at 35°C–45°C."
+          title="09G BOTTOM STANDPIPE & 35–45°C LEVEL CHECK"
+          badge="NO DIPSTICK"
+          caption="With engine idling in Park at 35°C–45°C, excess JWS 3309 overflows down the green plastic standpipe until it slows to a steady drip. Torque plug to 27 Nm BEFORE shutting engine off."
         >
-          <div className="space-y-1.5">
-            <div className="flex justify-between font-mono text-[10px] text-[var(--ink-muted)]">
-              <span>20°C Cold</span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                35°C – 45°C SET
-              </span>
-              <span>85°C Hot</span>
-            </div>
-            <div className="flex h-3 overflow-hidden rounded-full border border-[var(--border-card)]">
-              <div className="w-[28%] bg-sky-400/50" />
-              <div className="w-[24%] bg-emerald-500" />
-              <div className="w-[48%] bg-amber-500/60" />
+          <div className="space-y-2">
+            <svg viewBox="0 0 280 96" className="w-full h-24">
+              {/* Stamped Steel Sump Pan Outline */}
+              <path
+                d="M 20 18 L 20 72 L 166 72 L 166 80 L 182 80 L 182 72 L 260 72 L 260 18"
+                fill="none"
+                stroke="#334155"
+                strokeWidth="2.4"
+              />
+              {/* Cherry-Red JWS 3309 ATF Level */}
+              <rect
+                x="22"
+                y="38"
+                width="236"
+                height="33"
+                fill="#e11d48"
+                opacity="0.22"
+              />
+              <line
+                x1="22"
+                y1="38"
+                x2="258"
+                y2="38"
+                stroke="#e11d48"
+                strokeWidth="1.5"
+                strokeDasharray="4 2"
+              />
+              {/* Green Threaded Plastic Standpipe */}
+              <rect
+                x="169"
+                y="38"
+                width="10"
+                height="38"
+                rx="1.5"
+                fill="#10b981"
+                stroke="#065f46"
+                strokeWidth="1.2"
+              />
+              {/* Overflow Drip Line Down Center of Standpipe */}
+              <line
+                x1="174"
+                y1="40"
+                x2="174"
+                y2="92"
+                stroke="#e11d48"
+                strokeWidth="1.8"
+                strokeDasharray="3 3"
+              />
+              <text
+                x="30"
+                y="32"
+                fontSize="8"
+                fontWeight="700"
+                fill="#be123c"
+              >
+                EXACT LEVEL @ 35–45°C (ENGINE ON)
+              </text>
+              <text
+                x="190"
+                y="54"
+                fontSize="7.5"
+                fontWeight="700"
+                fill="#047857"
+              >
+                Green Standpipe
+              </text>
+              <text x="190" y="64" fontSize="7" fill="var(--ink-muted)">
+                (5mm Hex · 2 Nm)
+              </text>
+              <text
+                x="120"
+                y="90"
+                textAnchor="end"
+                fontSize="7.5"
+                fontWeight="700"
+                fill="#be123c"
+              >
+                5mm Plug Removed → Steady Drip
+              </text>
+            </svg>
+            <div className="space-y-1">
+              <div className="flex justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+                <span>20°C Cold</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  35°C – 45°C SET
+                </span>
+                <span>85°C Hot</span>
+              </div>
+              <div className="flex h-2.5 overflow-hidden rounded-full border border-[var(--border-card)]">
+                <div className="w-[28%] bg-sky-400/50" />
+                <div className="w-[24%] bg-emerald-500" />
+                <div className="w-[48%] bg-amber-500/60" />
+              </div>
             </div>
           </div>
         </CardShell>

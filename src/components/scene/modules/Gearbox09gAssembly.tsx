@@ -123,6 +123,8 @@ export default function Gearbox09gAssembly() {
   const speed = usePoloStore((s) => s.speed);
   const cutawayMode = usePoloStore((s) => s.cutawayMode);
   const theme = usePoloStore((s) => s.theme);
+  const gearboxSim = usePoloStore((s) => s.gearboxSim);
+  const rightTab = usePoloStore((s) => s.rightTab);
   const textures = useStudioTextures();
   const inkColor = theme === 'light' ? '#1e293b' : '#38bdf8';
 
@@ -150,6 +152,13 @@ export default function Gearbox09gAssembly() {
   const hotParticlesRef = useRef<THREE.InstancedMesh>(null);
   const coolParticlesRef = useRef<THREE.InstancedMesh>(null);
   const solenoidRingRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const fluidPoolRef = useRef<THREE.Mesh>(null);
+  const standpipeGroupRef = useRef<THREE.Group>(null);
+  const drainPlugGroupRef = useRef<THREE.Group>(null);
+  const dripStreamRef = useRef<THREE.InstancedMesh>(null);
+  const fillPulseRef = useRef<THREE.InstancedMesh>(null);
+  const fluidLevelAnimRef = useRef(0.24);
+  const serviceTimeRef = useRef(0);
 
   // Reusable scratch objects (zero per-frame allocations)
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -179,6 +188,20 @@ export default function Gearbox09gAssembly() {
     ]);
     const coolTube = new THREE.TubeGeometry(coolCurve, 28, 0.042, 10, false);
 
+    const fillHoseCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.55, -1.52, 1.32),
+      new THREE.Vector3(1.12, -1.32, 1.05),
+      new THREE.Vector3(0.74, -1.06, 0.82),
+      new THREE.Vector3(0.65, -0.82, 0.72),
+    ]);
+    const fillHoseTube = new THREE.TubeGeometry(
+      fillHoseCurve,
+      20,
+      0.032,
+      10,
+      false,
+    );
+
     return {
       tcShell,
       sunGear,
@@ -190,12 +213,17 @@ export default function Gearbox09gAssembly() {
       hotTube,
       coolCurve,
       coolTube,
+      fillHoseCurve,
+      fillHoseTube,
     };
   }, []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (isPlaying) {
+    serviceTimeRef.current += dt;
+    const isServiceMode = rightTab === 'service';
+    const effectiveRun = isServiceMode ? gearboxSim.engineRunning : isPlaying;
+    if (effectiveRun) {
       inputAngleRef.current += dt * speed * 3.4;
     }
 
@@ -260,6 +288,104 @@ export default function Gearbox09gAssembly() {
       const pulse = 0.5 + 0.5 * Math.sin(inputAngle * 1.4 - i * 0.95);
       const mat = mesh.material as THREE.MeshStandardMaterial;
       mat.emissiveIntensity = 0.25 + pulse * 0.65;
+    }
+
+    // Interactive 09G Sump Pan Fluid, Standpipe, Drain Plug & Fill Hose animation
+    const thermalExpansion = ((gearboxSim.atfTempC - 25) / 50) * 0.055;
+    const converterDrainBack = gearboxSim.engineRunning ? 0 : 0.065;
+    const rawHeight =
+      Math.max(0.015, (gearboxSim.fluidLiters / 4.2) * 0.34) +
+      thermalExpansion +
+      converterDrainBack;
+    const targetFluidHeight = Math.min(0.4, Math.max(0.015, rawHeight));
+    fluidLevelAnimRef.current = THREE.MathUtils.lerp(
+      fluidLevelAnimRef.current,
+      targetFluidHeight,
+      Math.min(1, dt * 6),
+    );
+    if (fluidPoolRef.current) {
+      fluidPoolRef.current.scale.y = fluidLevelAnimRef.current;
+      fluidPoolRef.current.position.y = -0.795 + fluidLevelAnimRef.current * 0.5;
+    }
+
+    if (standpipeGroupRef.current) {
+      const targetY = gearboxSim.standpipeInstalled ? -0.68 : -1.24;
+      const targetRotZ = gearboxSim.standpipeInstalled ? 0 : 0.22;
+      standpipeGroupRef.current.position.y = THREE.MathUtils.lerp(
+        standpipeGroupRef.current.position.y,
+        targetY,
+        Math.min(1, dt * 7),
+      );
+      standpipeGroupRef.current.rotation.z = THREE.MathUtils.lerp(
+        standpipeGroupRef.current.rotation.z,
+        targetRotZ,
+        Math.min(1, dt * 7),
+      );
+    }
+
+    if (drainPlugGroupRef.current) {
+      const targetY = gearboxSim.drainPlugOpen ? -1.32 : -0.822;
+      const targetX = gearboxSim.drainPlugOpen ? 0.96 : 0.65;
+      const targetZ = gearboxSim.drainPlugOpen ? 0.95 : 0.72;
+      drainPlugGroupRef.current.position.y = THREE.MathUtils.lerp(
+        drainPlugGroupRef.current.position.y,
+        targetY,
+        Math.min(1, dt * 8),
+      );
+      drainPlugGroupRef.current.position.x = THREE.MathUtils.lerp(
+        drainPlugGroupRef.current.position.x,
+        targetX,
+        Math.min(1, dt * 8),
+      );
+      drainPlugGroupRef.current.position.z = THREE.MathUtils.lerp(
+        drainPlugGroupRef.current.position.z,
+        targetZ,
+        Math.min(1, dt * 8),
+      );
+    }
+
+    // Drain / overflow drip droplets beneath standpipe
+    const outletHeight = gearboxSim.standpipeInstalled ? 0.22 : 0.025;
+    const isDraining =
+      gearboxSim.drainPlugOpen &&
+      !gearboxSim.fillHoseConnected &&
+      fluidLevelAnimRef.current > outletHeight - 0.01;
+    if (dripStreamRef.current) {
+      for (let i = 0; i < 12; i++) {
+        if (!isDraining) {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.001);
+        } else {
+          const u = (i / 12 + serviceTimeRef.current * 1.35) % 1;
+          dummy.position.set(0.65, -0.84 - u * 0.78, 0.72);
+          dummy.scale.set(
+            gearboxSim.standpipeInstalled ? 0.75 : 1.35,
+            1.3,
+            gearboxSim.standpipeInstalled ? 0.75 : 1.35,
+          );
+        }
+        dummy.updateMatrix();
+        dripStreamRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      dripStreamRef.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // Upward fill-pump flow particles through M10x1.0 hose
+    if (fillPulseRef.current) {
+      for (let i = 0; i < 10; i++) {
+        if (!gearboxSim.fillHoseConnected) {
+          dummy.position.set(0, -10, 0);
+          dummy.scale.setScalar(0.001);
+        } else {
+          const u = (i / 10 + serviceTimeRef.current * 0.9) % 1;
+          geometries.fillHoseCurve.getPointAt(u, pt);
+          dummy.position.copy(pt);
+          dummy.scale.setScalar(1);
+        }
+        dummy.updateMatrix();
+        fillPulseRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      fillPulseRef.current.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -374,6 +500,120 @@ export default function Gearbox09gAssembly() {
             />
             <Edges color={inkColor} threshold={18} />
           </mesh>
+
+          {/* LIVE INTERACTIVE 09G ATF FLUID POOL INSIDE SUMP PAN */}
+          <mesh
+            ref={fluidPoolRef}
+            position={[0.25, -0.68, 0.38]}
+            scale={[1, 0.24, 1]}
+          >
+            <boxGeometry args={[1.92, 1.0, 1.26]} />
+            <meshStandardMaterial
+              color={
+                gearboxSim.fluidFreshness === 'old'
+                  ? '#6b3a1e'
+                  : gearboxSim.selectedFluid === 'dexron3'
+                    ? '#f59e0b'
+                    : '#e11d48'
+              }
+              roughness={0.18}
+              metalness={0.1}
+              transparent
+              opacity={0.72}
+              depthWrite={false}
+            />
+          </mesh>
+
+          {/* INTERNAL THREADED GREEN PLASTIC STANDPIPE (SETS 35-45C FLUID LEVEL) */}
+          <group ref={standpipeGroupRef} position={[0.65, -0.68, 0.72]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.042, 0.042, 0.22, 16]} />
+              <meshStandardMaterial
+                color="#10b981"
+                roughness={0.35}
+                metalness={0.12}
+                emissive="#059669"
+                emissiveIntensity={rightTab === 'service' ? 0.35 : 0.12}
+              />
+              <Edges color={inkColor} threshold={20} />
+            </mesh>
+            {/* Standpipe Top Overflow Rim */}
+            <mesh position={[0, 0.11, 0]}>
+              <torusGeometry args={[0.042, 0.01, 10, 18]} />
+              <meshStandardMaterial color="#34d399" roughness={0.3} />
+            </mesh>
+          </group>
+
+          {/* OUTER 5mm HEX DRAIN / LEVEL PLUG + CRUSH WASHER */}
+          <group ref={drainPlugGroupRef} position={[0.65, -0.822, 0.72]}>
+            {/* Aluminum Crush Washer */}
+            <mesh position={[0, 0.022, 0]}>
+              <cylinderGeometry args={[0.082, 0.082, 0.012, 18]} />
+              <meshStandardMaterial
+                color="#cbd5e1"
+                metalness={0.9}
+                roughness={0.22}
+              />
+            </mesh>
+            {/* Steel 5mm Hex Drain Plug */}
+            <mesh castShadow>
+              <cylinderGeometry args={[0.068, 0.068, 0.036, 16]} />
+              <meshStandardMaterial
+                color="#475569"
+                metalness={0.85}
+                roughness={0.28}
+              />
+              <Edges color={inkColor} threshold={20} />
+            </mesh>
+          </group>
+
+          {/* ATTACHABLE M10x1.0 BRASS FILL ADAPTER & PUMP HOSE */}
+          {gearboxSim.fillHoseConnected && (
+            <group>
+              <mesh position={[0.65, -0.835, 0.72]}>
+                <cylinderGeometry args={[0.052, 0.044, 0.075, 14]} />
+                <meshStandardMaterial
+                  color="#eab308"
+                  metalness={0.88}
+                  roughness={0.24}
+                />
+              </mesh>
+              <mesh geometry={geometries.fillHoseTube}>
+                <meshStandardMaterial
+                  color="#f43f5e"
+                  roughness={0.2}
+                  metalness={0.1}
+                  transparent
+                  opacity={0.42}
+                  depthWrite={false}
+                />
+              </mesh>
+            </group>
+          )}
+
+          {/* ANIMATED DRAIN / OVERFLOW DRIP STREAM */}
+          <instancedMesh ref={dripStreamRef} args={[undefined, undefined, 12]}>
+            <sphereGeometry args={[0.026, 8, 8]} />
+            <meshBasicMaterial
+              color={
+                gearboxSim.fluidFreshness === 'old'
+                  ? '#78350f'
+                  : gearboxSim.selectedFluid === 'dexron3'
+                    ? '#f59e0b'
+                    : '#f43f5e'
+              }
+            />
+          </instancedMesh>
+
+          {/* ANIMATED UPWARD FILL PUMP PULSES */}
+          <instancedMesh ref={fillPulseRef} args={[undefined, undefined, 10]}>
+            <sphereGeometry args={[0.024, 8, 8]} />
+            <meshBasicMaterial
+              color={
+                gearboxSim.selectedFluid === 'dexron3' ? '#f59e0b' : '#fb7185'
+              }
+            />
+          </instancedMesh>
 
           {/* Brass Level-Check Drain Plug + Internal Standpipe Tube */}
           <mesh position={[0.55, -0.84, 0.45]}>

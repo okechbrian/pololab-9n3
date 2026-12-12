@@ -3,6 +3,9 @@
 
 :root,
 [data-theme='light'] {
+  --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --bg-shell: #eef2f5;
   --bg-canvas: #f9fbfd;
   --bg-card: #ffffff;
