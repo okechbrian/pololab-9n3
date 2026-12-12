@@ -57,7 +57,7 @@ export default function ModuleQuizPanel() {
   };
 
   const handlePrintCertificate = () => {
-    const student = learnerName.trim() || 'PoloLab Uganda Apprentice';
+    const student = learnerName.trim() || 'SpannerLab Uganda Apprentice';
     const today = new Date().toLocaleDateString('en-UG', {
       year: 'numeric',
       month: 'long',
@@ -69,7 +69,7 @@ export default function ModuleQuizPanel() {
       <!doctype html>
       <html>
         <head>
-          <title>PoloLab Uganda UVTAB/DIT Diagnostic Certificate</title>
+          <title>SpannerLab Uganda UVTAB/DIT Diagnostic Certificate</title>
           <style>
             body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 36px; background: #f8fafc; color: #0f172a; }
             .card { max-width: 720px; margin: 0 auto; background: #fff; border: 4px double #174e67; border-radius: 16px; padding: 40px; text-align: center; }
@@ -83,7 +83,7 @@ export default function ModuleQuizPanel() {
         </head>
         <body>
           <div class="card">
-            <div class="tag">PoloLab Uganda 3D Automotive Academy · UVTAB / DIT Practice</div>
+            <div class="tag">SpannerLab · 3D Automotive Academy · UVTAB / DIT Practice</div>
             <h1>Certificate of Diagnostic Competency</h1>
             <div class="sub">Awarded for completing interactive 3D cutaway inspection &amp; Uganda field fault scenarios</div>
             <div class="name">${student.replace(/[<>]/g, '')}</div>
@@ -94,7 +94,7 @@ export default function ModuleQuizPanel() {
               <div><strong>Date Issued:</strong> ${today}</div>
             </div>
             <div class="foot">
-              <span>PoloLab Uganda Academy · RHD Fleet Curriculum</span>
+              <span>SpannerLab Uganda Academy · RHD Fleet Curriculum</span>
               <span>Verified Local Assessment Record</span>
             </div>
           </div>

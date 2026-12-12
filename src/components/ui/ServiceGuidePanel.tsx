@@ -290,9 +290,9 @@ export default function ServiceGuidePanel() {
     win.document.write(`
       <!doctype html>
       <html>
-        <head><title>${proc.title} — PoloLab Uganda Garage Sheet</title></head>
+        <head><title>${proc.title} — SpannerLab Uganda Garage Sheet</title></head>
         <body style="font-family:system-ui,sans-serif;padding:28px;color:#0f172a;max-width:740px;margin:0 auto;">
-          <div style="font-size:11px;font-weight:700;color:#174e67;text-transform:uppercase;letter-spacing:0.1em;">PoloLab Uganda 3D Automotive Academy · Workshop Sheet</div>
+          <div style="font-size:11px;font-weight:700;color:#124559;text-transform:uppercase;letter-spacing:0.1em;">SpannerLab · 3D Automotive Academy · Workshop Service Sheet</div>
           <h1 style="margin:6px 0 4px;font-size:20px;">${proc.title}</h1>
           <div style="font-size:12px;color:#475569;margin-bottom:14px;">
             <strong>Fluid/Part:</strong> ${proc.fluidOrPartSpec}<br/>

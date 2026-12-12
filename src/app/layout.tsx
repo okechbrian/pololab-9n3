@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'PoloLab — Uganda 3D Automotive Academy (VW Polo 9N3 RHD & Fleet Lab)',
+  title: 'SpannerLab — 3D Automotive Academy & RHD Garage Lab',
   description:
-    'Interactive browser-based 3D cutaway automotive learning platform built for Uganda’s Right-Hand Drive fleet — starting with the 2006 VW Polo 9N3 (1.6L BTS / 09G) and expanding to Toyota Fielder, Aqua Hybrid, Prado, Subaru, and Mazda.',
+    'Master the machine before touching a spanner. Interactive 3D mechanical cutaways, hands-on oil & service mistake simulators, 31 dashboard warning light triage guides, and OBD-II/VCDS diagnostics built for East Africa’s Right-Hand Drive fleet.',
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="antialiased overflow-x-hidden">{children}</body>

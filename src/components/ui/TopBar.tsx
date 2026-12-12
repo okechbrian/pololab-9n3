@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BriefcaseMedical,
-  CarFront,
   CheckCircle2,
   ChevronDown,
   Droplets,
@@ -21,6 +20,7 @@ import { DASH_WARNING_LIGHTS } from '@/data/curriculum/dashLights';
 import { SERVICE_PROCEDURES } from '@/data/curriculum/services';
 import { getVehicleById, VEHICLES } from '@/data/vehicles';
 import { usePoloStore } from '@/store/usePoloStore';
+import { SpannerLabEmblem, SpannerLabWordmark } from './SpannerLabMark';
 
 export default function TopBar() {
   const activeVehicleId = usePoloStore((s) => s.activeVehicleId);
@@ -85,12 +85,13 @@ export default function TopBar() {
           )}
         </button>
 
-        <a href="#app" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-xs">
-            <CarFront className="h-4 w-4" />
-          </div>
-          <span className="hidden sm:inline font-display text-base font-bold tracking-tight text-[var(--ink-primary)]">
-            PoloLab
+        <a href="#app" className="group flex shrink-0 items-center gap-2">
+          <SpannerLabEmblem
+            size={32}
+            className="transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="hidden sm:inline">
+            <SpannerLabWordmark />
           </span>
         </a>
 

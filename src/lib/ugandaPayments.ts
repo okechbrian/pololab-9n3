@@ -62,7 +62,7 @@ export function generateUgandaLicense(params: {
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   const tag = params.plan === 'all-access' ? 'ALL' : 'CAR';
   return {
-    code: `PL-UG-${tag}-${rand}`,
+    code: `SL-UG-${tag}-${rand}`,
     plan: params.plan,
     vehicleId: params.vehicleId,
     provider: params.provider,

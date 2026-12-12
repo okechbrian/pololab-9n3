@@ -129,6 +129,7 @@ export default function ExplorerWorkspace() {
         id="app"
         className="flex h-screen w-full flex-col overflow-hidden"
       >
+        <div className="spanner-top-rule h-[2.5px] w-full shrink-0" />
         <TopBar />
 
         {/* 3-Column Blueprint Studio Workspace */}
@@ -136,7 +137,24 @@ export default function ExplorerWorkspace() {
           <LeftSidebar />
 
           {/* Center 3D Viewport Card */}
-          <main className="relative flex-1 overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-canvas)] shadow-sm">
+          <main className="spanner-drafting-grid relative flex-1 overflow-hidden rounded-2xl border border-[var(--border-card)] shadow-sm">
+            {/* Subtle Technical Drafting Corner Registration Marks */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 left-2 z-10 h-2.5 w-2.5 border-t-2 border-l-2 border-[var(--accent-primary)]/35"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 right-2 z-10 h-2.5 w-2.5 border-t-2 border-r-2 border-[var(--accent-primary)]/35"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 left-2 z-10 h-2.5 w-2.5 border-b-2 border-l-2 border-[var(--accent-primary)]/35"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2 right-2 z-10 h-2.5 w-2.5 border-b-2 border-r-2 border-[var(--accent-primary)]/35"
+            />
             <SceneCanvas pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
             <PinOverlay pinElsRef={pinElsRef} leaderLineRef={leaderLineRef} />
 

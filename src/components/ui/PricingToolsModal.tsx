@@ -25,6 +25,7 @@ import {
 } from '@/lib/ugandaPayments';
 import { usePoloStore } from '@/store/usePoloStore';
 import type { PricingModalTab } from '@/types/polo';
+import { SpannerLabEmblem } from './SpannerLabMark';
 
 export default function PricingToolsModal() {
   const pricingModalOpen = usePoloStore((s) => s.pricingModalOpen);
@@ -103,7 +104,7 @@ export default function PricingToolsModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="PoloLab Uganda Academy Pricing and Tools"
+      aria-label="SpannerLab Uganda Automotive Academy Pricing and Tools"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
       onClick={closePricingModal}
     >
@@ -113,14 +114,17 @@ export default function PricingToolsModal() {
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-5 py-3.5">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
-              PoloLab Uganda Automotive Academy
-            </h2>
-            <p className="text-xs text-[var(--ink-muted)]">
-              Zero subscriptions · One-time lifetime unlocks via MTN MoMo,
-              Airtel Money &amp; Card
-            </p>
+          <div className="flex items-center gap-2.5">
+            <SpannerLabEmblem size={34} className="shrink-0" />
+            <div>
+              <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
+                SpannerLab Uganda Automotive Academy
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Zero subscriptions · One-time lifetime unlocks via MTN MoMo,
+                Airtel Money &amp; Card
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -421,7 +425,7 @@ export default function PricingToolsModal() {
                     <p className="text-[11px] leading-relaxed text-[var(--ink-secondary)]">
                       Approve{' '}
                       <strong>
-                        PoloLab UG — UGX {amountUgx.toLocaleString()}
+                        SpannerLab UG — UGX {amountUgx.toLocaleString()}
                       </strong>{' '}
                       (
                       {selectedPlan === 'all-access'
