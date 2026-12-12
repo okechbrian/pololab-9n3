@@ -5,6 +5,7 @@ import { getVehicleById } from '@/data/vehicles';
 import type {
   FielderCvtSimState,
   GearboxSimState,
+  LearnSubTab,
   ModuleId,
   PricingModalTab,
   RightPanelTab,
@@ -74,6 +75,7 @@ interface PoloState {
   stepAdvanceTick: number;
   theme: ThemeMode;
   rightTab: RightPanelTab;
+  learnSubTab: LearnSubTab;
   pricingModalOpen: boolean;
   pricingModalTab: PricingModalTab;
   glossaryOpen: boolean;
@@ -109,6 +111,7 @@ interface PoloState {
   triggerStepAdvance: () => void;
   toggleTheme: () => void;
   setRightTab: (tab: RightPanelTab) => void;
+  setLearnSubTab: (sub: LearnSubTab) => void;
   openPricingModal: (tab?: PricingModalTab) => void;
   closePricingModal: () => void;
   setGlossaryOpen: (open: boolean) => void;
@@ -153,6 +156,7 @@ export const usePoloStore = create<PoloState>((set) => ({
   stepAdvanceTick: 0,
   theme: 'light',
   rightTab: 'overview',
+  learnSubTab: 'overview',
   pricingModalOpen: false,
   pricingModalTab: 'learners',
   glossaryOpen: false,
@@ -238,6 +242,8 @@ export const usePoloStore = create<PoloState>((set) => ({
     set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
 
   setRightTab: (tab) => set({ rightTab: tab }),
+
+  setLearnSubTab: (sub) => set({ learnSubTab: sub }),
 
   openPricingModal: (tab = 'learners') =>
     set({ pricingModalOpen: true, pricingModalTab: tab }),

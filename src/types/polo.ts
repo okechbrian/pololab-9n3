@@ -24,13 +24,9 @@ export type Vec3 = [number, number, number];
 
 export type ThemeMode = 'light' | 'dark';
 
-export type RightPanelTab =
-  | 'overview'
-  | 'steps'
-  | 'diagnostics'
-  | 'service'
-  | 'quiz'
-  | 'controls';
+export type RightPanelTab = 'overview' | 'diagnostics' | 'service' | 'quiz';
+
+export type LearnSubTab = 'overview' | 'steps';
 
 export type PricingModalTab = 'learners' | 'schools' | 'tools';
 

@@ -8,25 +8,16 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Box,
   Cpu,
   Droplets,
-  Eye,
   Gauge,
-  Layers,
-  ListOrdered,
-  Pause,
-  Play,
-  SkipForward,
-  Sliders,
-  Tag,
   Wrench,
   X,
 } from 'lucide-react';
 import { getPartById, MODULES_BY_ID } from '@/data/modules';
 import { getVehicleById } from '@/data/vehicles';
 import { MODULE_STEPS } from '@/data/curriculum/steps';
-import { livePhaseRef, usePoloStore } from '@/store/usePoloStore';
+import { usePoloStore } from '@/store/usePoloStore';
 import type { SensorReadoutSpec } from '@/types/polo';
 import ModuleSchematics from './ModuleSchematics';
 import ModuleQuizPanel from './ModuleQuizPanel';
@@ -111,41 +102,18 @@ export default function RightLessonPanel() {
   const activeModuleId = usePoloStore((s) => s.activeModuleId);
   const selectedPartId = usePoloStore((s) => s.selectedPartId);
   const rightTab = usePoloStore((s) => s.rightTab);
+  const learnSubTab = usePoloStore((s) => s.learnSubTab);
   const isPlaying = usePoloStore((s) => s.isPlaying);
   const speed = usePoloStore((s) => s.speed);
-  const cutawayMode = usePoloStore((s) => s.cutawayMode);
-  const explodedView = usePoloStore((s) => s.explodedView);
-  const showLabels = usePoloStore((s) => s.showLabels);
-  const stepHoldMode = usePoloStore((s) => s.stepHoldMode);
   const mobileDrawerOpen = usePoloStore((s) => s.mobileDrawerOpen);
 
   const setActiveModule = usePoloStore((s) => s.setActiveModule);
   const selectPart = usePoloStore((s) => s.selectPart);
   const focusSelectedPart = usePoloStore((s) => s.focusSelectedPart);
   const setRightTab = usePoloStore((s) => s.setRightTab);
-  const togglePlay = usePoloStore((s) => s.togglePlay);
-  const setSpeed = usePoloStore((s) => s.setSpeed);
-  const toggleCutaway = usePoloStore((s) => s.toggleCutaway);
-  const toggleExploded = usePoloStore((s) => s.toggleExploded);
-  const toggleLabels = usePoloStore((s) => s.toggleLabels);
-  const toggleStepHold = usePoloStore((s) => s.toggleStepHold);
-  const triggerStepAdvance = usePoloStore((s) => s.triggerStepAdvance);
+  const setLearnSubTab = usePoloStore((s) => s.setLearnSubTab);
   const setMobileDrawerOpen = usePoloStore((s) => s.setMobileDrawerOpen);
   const openDashLights = usePoloStore((s) => s.openDashLights);
-
-  const [hudPhase, setHudPhase] = useState({ crankDeg: 0, firingCyl: 1, cvtRatio: 1.42 });
-  useEffect(() => {
-    const sync = () =>
-      setHudPhase({
-        crankDeg: livePhaseRef.crankDeg,
-        firingCyl: livePhaseRef.firingCyl,
-        cvtRatio: livePhaseRef.cvtRatio,
-      });
-    sync();
-    if (!isPlaying) return;
-    const id = window.setInterval(sync, 220);
-    return () => window.clearInterval(id);
-  }, [isPlaying, activeModuleId]);
 
   const vehicle = getVehicleById(activeVehicleId);
   const modules = vehicle.modules;
@@ -158,33 +126,6 @@ export default function RightLessonPanel() {
     modIndex >= 0 && modIndex < modules.length - 1
       ? modules[modIndex + 1]
       : null;
-
-  const defaultReadouts: SensorReadoutSpec[] = [
-    {
-      label: 'Engine RPM',
-      pid: 'G28 Crank',
-      unit: 'rpm',
-      nominal: 780,
-      amplitude: 12,
-      speedScale: 1200,
-      decimals: 0,
-      normalRange: '720–840 idle',
-    },
-    {
-      label: 'System Voltage',
-      pid: 'Alt / J500',
-      unit: 'V',
-      nominal: 14.18,
-      amplitude: 0.08,
-      decimals: 2,
-      normalRange: '13.8–14.4 V',
-    },
-  ];
-
-  const activeReadouts =
-    selectedPart?.liveReadouts && selectedPart.liveReadouts.length > 0
-      ? selectedPart.liveReadouts
-      : defaultReadouts;
 
   return (
     <aside
@@ -210,15 +151,13 @@ export default function RightLessonPanel() {
           </button>
         </div>
       )}
-      {/* 6-Tab Header (Overview / Steps / Faults / Service DIY / Quiz / Controls) */}
-      <div className="grid grid-cols-6 gap-0.5 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
+      {/* Clean 4-Tab Header (Learn / Diagnose / Service / Quiz) */}
+      <div className="grid grid-cols-4 gap-1 border-b border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1.5">
         {[
-          { id: 'overview' as const, label: 'Overview', icon: BookOpen },
-          { id: 'steps' as const, label: 'Steps', icon: ListOrdered },
-          { id: 'diagnostics' as const, label: 'Faults', icon: Wrench },
+          { id: 'overview' as const, label: 'Learn', icon: BookOpen },
+          { id: 'diagnostics' as const, label: 'Diagnose', icon: Wrench },
           { id: 'service' as const, label: 'Service', icon: Droplets },
           { id: 'quiz' as const, label: 'Quiz', icon: Award },
-          { id: 'controls' as const, label: 'Controls', icon: Sliders },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = rightTab === tab.id;
@@ -227,7 +166,7 @@ export default function RightLessonPanel() {
               key={tab.id}
               type="button"
               onClick={() => setRightTab(tab.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[9.5px] font-semibold transition cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition cursor-pointer ${
                 isActive
                   ? 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -244,79 +183,108 @@ export default function RightLessonPanel() {
       <div className="studio-scroll flex-1 overflow-y-auto p-4">
         {rightTab === 'overview' && (
           <div className="space-y-4">
-            <div className="border-l-2 border-[var(--accent-primary)] pl-3">
-              <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">
-                {activeModule.title}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                {activeModule.description}
-              </p>
+            {/* Clean Sub-Toggle inside Learn (Overview & Schematics | How It Works) */}
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setLearnSubTab('overview')}
+                className={`rounded-lg py-1.5 transition cursor-pointer ${
+                  learnSubTab === 'overview'
+                    ? 'bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                Overview &amp; Diagrams
+              </button>
+              <button
+                type="button"
+                onClick={() => setLearnSubTab('steps')}
+                className={`rounded-lg py-1.5 transition cursor-pointer ${
+                  learnSubTab === 'steps'
+                    ? 'bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                How It Works ({activeSteps.length})
+              </button>
             </div>
 
-            <ModuleSchematics moduleId={activeModuleId} />
-
-            <div className="grid grid-cols-2 gap-2">
-              {activeModule.specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-2"
-                >
-                  <div className="text-[10px] text-[var(--ink-muted)]">
-                    {spec.label}
-                  </div>
-                  <div className="tabular-nums truncate text-xs font-semibold text-[var(--ink-primary)]">
-                    {spec.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {rightTab === 'steps' && (
-          <div className="space-y-2.5">
-            <p className="text-xs text-[var(--ink-muted)]">
-              Follow the mechanical sequence step by step. Click any card to
-              spotlight and zoom into that component in 3D.
-            </p>
-            {activeSteps.map((step) => {
-              const isHighlighted =
-                step.highlightPartId && selectedPartId === step.highlightPartId;
-              return (
-                <button
-                  key={step.step}
-                  type="button"
-                  onClick={() => {
-                    if (step.highlightPartId) {
-                      selectPart(step.highlightPartId);
-                      focusSelectedPart();
-                    }
-                  }}
-                  className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
-                    isHighlighted
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] shadow-xs'
-                      : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] hover:border-[var(--accent-primary)]/60'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] font-mono text-[10px] font-bold text-white">
-                        {step.step}
-                      </span>
-                      <span className="font-display text-xs font-bold text-[var(--ink-primary)]">
-                        {step.title}
-                      </span>
-                    </div>
-                    <span className="rounded bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[var(--accent-primary)]">
-                      {step.subtitle}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {step.description}
+            {learnSubTab === 'overview' ? (
+              <>
+                <div className="border-l-2 border-[var(--accent-primary)] pl-3">
+                  <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">
+                    {activeModule.title}
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {activeModule.description}
                   </p>
-                </button>
-              );
-            })}
+                </div>
+
+                <ModuleSchematics moduleId={activeModuleId} />
+
+                <div className="grid grid-cols-2 gap-2">
+                  {activeModule.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card-subtle)] px-2.5 py-2"
+                    >
+                      <div className="text-[10px] text-[var(--ink-muted)]">
+                        {spec.label}
+                      </div>
+                      <div className="tabular-nums truncate text-xs font-semibold text-[var(--ink-primary)]">
+                        {spec.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="space-y-2.5">
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Follow the mechanical sequence step by step. Click any card to
+                  spotlight and zoom into that component in 3D.
+                </p>
+                {activeSteps.map((step) => {
+                  const isHighlighted =
+                    step.highlightPartId &&
+                    selectedPartId === step.highlightPartId;
+                  return (
+                    <button
+                      key={step.step}
+                      type="button"
+                      onClick={() => {
+                        if (step.highlightPartId) {
+                          selectPart(step.highlightPartId);
+                          focusSelectedPart();
+                        }
+                      }}
+                      className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
+                        isHighlighted
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] shadow-xs'
+                          : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] hover:border-[var(--accent-primary)]/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] font-mono text-[10px] font-bold text-white">
+                            {step.step}
+                          </span>
+                          <span className="font-display text-xs font-bold text-[var(--ink-primary)]">
+                            {step.title}
+                          </span>
+                        </div>
+                        <span className="rounded bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[var(--accent-primary)]">
+                          {step.subtitle}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                        {step.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -471,163 +439,6 @@ export default function RightLessonPanel() {
         {rightTab === 'service' && <ServiceGuidePanel />}
 
         {rightTab === 'quiz' && <ModuleQuizPanel key={activeModuleId} />}
-
-        {rightTab === 'controls' && (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--ink-primary)]">
-                  Simulation Speed
-                </span>
-                <span className="tabular-nums font-mono text-xs font-bold text-[var(--accent-control)]">
-                  {speed.toFixed(1)}×
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0.1}
-                max={2.0}
-                step={0.1}
-                value={speed}
-                onChange={(e) => setSpeed(parseFloat(e.target.value))}
-                aria-label="Animation speed"
-                className="studio-range mt-2.5 w-full"
-              />
-              <div className="mt-1 flex justify-between text-[10px] text-[var(--ink-muted)]">
-                <span>0.1× Slow-Mo</span>
-                <span>1.0× Nominal</span>
-                <span>2.0× Load</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={togglePlay}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                  isPlaying
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-primary)]'
-                }`}
-              >
-                {isPlaying ? (
-                  <>
-                    <Pause className="h-3.5 w-3.5" />
-                    Pause
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3.5 w-3.5" />
-                    Play
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleCutaway}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                  cutawayMode
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                Cutaway
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleExploded}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                  explodedView
-                    ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
-                }`}
-              >
-                {explodedView ? (
-                  <Layers className="h-3.5 w-3.5" />
-                ) : (
-                  <Box className="h-3.5 w-3.5" />
-                )}
-                Exploded
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleLabels}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-                  showLabels
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                    : 'border-[var(--border-card)] bg-[var(--bg-card-subtle)] text-[var(--ink-secondary)]'
-                }`}
-              >
-                <Tag className="h-3.5 w-3.5" />
-                Labels
-              </button>
-            </div>
-
-            {/* Classroom Step-Hold & Live Phase HUD (Spark to Wheels style) */}
-            <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[var(--ink-primary)]">
-                  Classroom Step-Hold
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={toggleStepHold}
-                    className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition cursor-pointer ${
-                      stepHoldMode
-                        ? 'bg-[var(--accent-primary)] text-white'
-                        : 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--ink-muted)]'
-                    }`}
-                  >
-                    {stepHoldMode ? 'HOLD ON' : 'HOLD OFF'}
-                  </button>
-                  {stepHoldMode && (
-                    <button
-                      type="button"
-                      onClick={triggerStepAdvance}
-                      className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-control)] px-2 py-0.5 font-mono text-[10px] font-bold text-white cursor-pointer"
-                    >
-                      Next <SkipForward className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[10px]">
-                <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-1.5">
-                  <div className="text-[9px] text-[var(--ink-muted)]">
-                    {activeModuleId === 'fielder-super-cvti'
-                      ? 'CVT Pulley Ratio'
-                      : 'Crank Cycle (720°)'}
-                  </div>
-                  <div className="tabular-nums font-bold text-[var(--ink-primary)]">
-                    {activeModuleId === 'fielder-super-cvti'
-                      ? `${hudPhase.cvtRatio.toFixed(2)} : 1`
-                      : `${hudPhase.crankDeg}° · Turn ${hudPhase.crankDeg < 360 ? '1' : '2'}/2`}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-1.5">
-                  <div className="text-[9px] text-[var(--ink-muted)]">
-                    Active Firing
-                  </div>
-                  <div className="tabular-nums font-bold text-[var(--accent-primary)]">
-                    Cylinder #{hudPhase.firingCyl} (1-3-4-2)
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Telemetry Readout */}
-            <LiveTelemetryCard
-              readouts={activeReadouts}
-              isPlaying={isPlaying}
-              speed={speed}
-            />
-          </div>
-        )}
       </div>
 
       {/* Sticky Lesson Footer */}

@@ -263,8 +263,11 @@ export default function ServiceGuidePanel() {
   const focusSelectedPart = usePoloStore((s) => s.focusSelectedPart);
 
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
-  const [showTools, setShowTools] = useState(true);
+  const [showTools, setShowTools] = useState(false);
   const [activeMethodIdx, setActiveMethodIdx] = useState(0);
+  const [serviceView, setServiceView] = useState<'steps' | 'sim' | 'methods'>(
+    'steps',
+  );
 
   const procedure = getServiceByModuleId(activeModuleId);
   const vehicleProcedures = getServicesByVehicleId(activeVehicleId);
@@ -411,8 +414,21 @@ export default function ServiceGuidePanel() {
     }
   };
 
+  const hasSim = Boolean(simKind);
+  const hasMethodsOrTraps = Boolean(
+    (procedure.fillMethods && procedure.fillMethods.length > 0) ||
+      (procedure.neverFillTraps && procedure.neverFillTraps.length > 0) ||
+      procedure.manualVariantNote,
+  );
+  const effectiveServiceView =
+    serviceView === 'sim' && !hasSim
+      ? 'steps'
+      : serviceView === 'methods' && !hasMethodsOrTraps
+        ? 'steps'
+        : serviceView;
+
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {/* Header Card */}
       <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
         <div className="flex items-start justify-between gap-2">
@@ -460,8 +476,78 @@ export default function ServiceGuidePanel() {
         </div>
       </div>
 
+      {/* Decluttered 3-Pill Sub-Bar (Steps | 3D Simulator | Methods & Traps) */}
+      {(hasSim || hasMethodsOrTraps) && (
+        <div
+          className={`grid gap-1 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-1 text-[11px] font-semibold ${
+            hasSim && hasMethodsOrTraps ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setServiceView('steps')}
+            className={`rounded-lg py-1.5 transition cursor-pointer ${
+              effectiveServiceView === 'steps'
+                ? 'bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            Steps ({procedure.steps.length})
+          </button>
+          {hasSim && (
+            <button
+              type="button"
+              onClick={() => setServiceView('sim')}
+              className={`rounded-lg py-1.5 transition cursor-pointer ${
+                effectiveServiceView === 'sim'
+                  ? 'bg-[var(--bg-card)] text-emerald-700 dark:text-emerald-300 shadow-xs'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              3D Simulator
+            </button>
+          )}
+          {hasMethodsOrTraps && (
+            <button
+              type="button"
+              onClick={() => setServiceView('methods')}
+              className={`rounded-lg py-1.5 transition cursor-pointer ${
+                effectiveServiceView === 'methods'
+                  ? 'bg-[var(--bg-card)] text-rose-700 dark:text-rose-300 shadow-xs'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Methods &amp; Traps
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Compact Safety Shortcut on Steps tab when NEVER-FILL traps exist */}
+      {effectiveServiceView === 'steps' &&
+        procedure.neverFillTraps &&
+        procedure.neverFillTraps.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setServiceView('methods')}
+            className="flex w-full items-center justify-between gap-2 rounded-xl border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-left text-[11px] font-bold text-rose-800 transition hover:bg-rose-500/15 dark:text-rose-200 cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5 truncate">
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span className="truncate">
+                Warning: {procedure.neverFillTraps.length} NEVER-FILL Trap
+                {procedure.neverFillTraps.length > 1 ? 's' : ''} &amp; Shortcut
+                Methods
+              </span>
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </button>
+        )}
+
       {/* RED "NEVER-FILL" DANGER TRAPS WARNING */}
-      {procedure.neverFillTraps && procedure.neverFillTraps.length > 0 && (
+      {effectiveServiceView === 'methods' &&
+        procedure.neverFillTraps &&
+        procedure.neverFillTraps.length > 0 && (
         <div className="rounded-xl border-2 border-rose-500/60 bg-rose-500/10 p-3">
           <div className="flex items-center gap-1.5 text-xs font-extrabold text-rose-800 dark:text-rose-200 uppercase">
             <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
@@ -489,7 +575,9 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* MULTI-METHOD SAFE FILL SWITCHER (Bottom OEM vs Top-Fill Shortcut vs Manual 02T) */}
-      {procedure.fillMethods && procedure.fillMethods.length > 0 && (
+      {effectiveServiceView === 'methods' &&
+        procedure.fillMethods &&
+        procedure.fillMethods.length > 0 && (
         <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
           <div className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
             Choose Your Filling Method (No Drama!)
@@ -575,7 +663,7 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* Interactive 3D 09G Mistake Simulator */}
-      {simKind === 'polo-09g' && verdict && (
+      {effectiveServiceView === 'sim' && simKind === 'polo-09g' && verdict && (
         <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--ink-primary)]">
@@ -788,7 +876,9 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* Interactive 3D Toyota Fielder Super CVT-i Simulator */}
-      {simKind === 'fielder-cvt' && fielderVerdict && (
+      {effectiveServiceView === 'sim' &&
+        simKind === 'fielder-cvt' &&
+        fielderVerdict && (
         <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--ink-primary)]">
@@ -944,7 +1034,9 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* Interactive 3D Subaru T70 Front Diff vs 8mm CVT Plug Trainer */}
-      {simKind === 'subaru-awd' && subaruVerdict && (
+      {effectiveServiceView === 'sim' &&
+        simKind === 'subaru-awd' &&
+        subaruVerdict && (
         <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-card-subtle)] p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--ink-primary)]">
@@ -1056,7 +1148,9 @@ export default function ServiceGuidePanel() {
       )}
 
       {/* Tools & Torque Prep Accordion */}
-      <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
+      {effectiveServiceView === 'steps' && (
+        <>
+          <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card-subtle)] p-3">
         <button
           type="button"
           onClick={() => setShowTools((v) => !v)}
@@ -1195,9 +1289,11 @@ export default function ServiceGuidePanel() {
           </button>
         </div>
       </div>
+        </>
+      )}
 
       {/* Optional 5-Speed Manual (02T) Variant Card */}
-      {procedure.manualVariantNote && (
+      {effectiveServiceView === 'methods' && procedure.manualVariantNote && (
         <div className="rounded-xl border border-sky-500/35 bg-sky-500/10 p-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
             <Info className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
